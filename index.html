@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>가톨릭 성가대 지휘자 앱</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #F7F5F2;
+      color: #1E1B2E;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background-color: #FFFFFF !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-purple-200 selection:text-purple-900">
+  <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-4 sm:py-7">
+    <!-- Top Conductor Header -->
+    <header class="bg-white rounded-2xl shadow-sm border border-stone-200/80 p-4 sm:p-5 mb-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-800 via-indigo-800 to-purple-900 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <i data-lucide="music" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-stone-900">가톨릭 성가대 지휘자 앱</h1>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-purple-100 text-purple-800">
+                월간 성가 관리 · 카톡 공지
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-stone-500 mt-0.5">
+              연월 선택 → 전례일·성가 등록 → 악보·음원·파트자료 연결 → 공지문/이미지 생성
+            </p>
+          </div>
+        </div>
+
+        <!-- Step 1: Month Selector & Copy Previous Month -->
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <div class="inline-flex items-center bg-stone-100 border border-stone-200 rounded-xl p-1">
+            <button id="btnPrevMonth" type="button" class="p-1.5 rounded-lg text-stone-600 hover:bg-white hover:text-stone-900 transition-colors" title="이전 달">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <select id="monthSelect" class="bg-transparent px-2.5 py-1 text-xs sm:text-sm font-bold text-stone-900 focus:outline-none cursor-pointer">
+              <!-- Populated by JS -->
+            </select>
+            <button id="btnNextMonth" type="button" class="p-1.5 rounded-lg text-stone-600 hover:bg-white hover:text-stone-900 transition-colors" title="다음 달">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <button id="btnNewMonth" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white text-stone-700 border border-stone-200 hover:bg-stone-50 transition-colors">
+            <i data-lucide="calendar-plus" class="w-4 h-4 text-purple-700"></i>
+            <span>새 연월</span>
+          </button>
+
+          <button id="btnCopyPrevMonth" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-purple-50 text-purple-800 border border-purple-200 hover:bg-purple-100 transition-colors">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>지난달 성가 복사</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="mt-4 pt-3.5 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2 no-print">
+        <div class="inline-flex flex-wrap gap-1.5 bg-stone-100 p-1 rounded-xl">
+          <button id="tabSchedule" type="button" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5">
+            <i data-lucide="list-music" class="w-4 h-4"></i>
+            <span>1~4. 성가표 · 자료 관리</span>
+          </button>
+          <button id="tabNotice" type="button" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5">
+            <i data-lucide="message-square-text" class="w-4 h-4"></i>
+            <span>5~6. 공지문 생성 · 복사</span>
+          </button>
+          <button id="tabImage" type="button" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5">
+            <i data-lucide="image" class="w-4 h-4"></i>
+            <span>카톡 안내 이미지 만들기</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnOpenAddMass" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-purple-700 text-white hover:bg-purple-800 shadow-xs transition-colors">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>미사·전례일 추가</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- VIEW 1: Schedule & Resources -->
+    <section id="viewSchedule" class="space-y-4">
+      <!-- Season Filter & Search Strip -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white rounded-2xl border border-stone-200/80 p-3.5 shadow-xs no-print">
+        <div id="seasonFilters" class="flex flex-wrap items-center gap-1.5">
+          <!-- Rendered by JS -->
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="relative flex-1 sm:w-56">
+            <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="searchInput" type="text" placeholder="성가 번호·곡명·전례일 검색" class="w-full pl-9 pr-3 py-1.5 text-xs sm:text-sm bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500/30 focus:bg-white" />
+          </div>
+          <button id="btnQuickNoticeJump" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 shrink-0">
+            공지문 바로가기
+          </button>
+        </div>
+      </div>
+
+      <!-- Mass Cards Container -->
+      <div id="massList" class="space-y-4">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Empty Month State -->
+      <div id="emptyMassState" class="hidden bg-white rounded-2xl border border-stone-200 p-10 text-center">
+        <div class="w-12 h-12 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center mx-auto mb-3">
+          <i data-lucide="music-2" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-sm sm:text-base font-bold text-stone-800">등록된 미사 성가표가 없습니다</h3>
+        <p class="text-xs sm:text-sm text-stone-500 mt-1">새 미사를 추가하거나 지난달 성가표를 복사해 빠르게 시작해 보세요.</p>
+        <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+          <button id="btnEmptyAddMass" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-purple-700 text-white hover:bg-purple-800">
+            + 미사·전례일 추가
+          </button>
+          <button id="btnEmptyCopyPrev" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-purple-50 text-purple-800 border border-purple-200 hover:bg-purple-100">
+            지난달 성가 복사
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: KakaoTalk Notice Generator (Steps 5 & 6) -->
+    <section id="viewNotice" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Options Panel -->
+        <div class="lg:col-span-4 bg-white rounded-2xl border border-stone-200/80 p-4 sm:p-5 shadow-xs space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-stone-900 flex items-center gap-2">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4 text-purple-700"></i>
+              <span>5. 공지문 설정</span>
+            </h2>
+            <p class="text-xs text-stone-500 mt-0.5">단체 카카오톡방에 올릴 공지 항목을 선택하세요.</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">본당 / 성가대 이름</label>
+            <input id="noticeParishName" type="text" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500/30" placeholder="예: 매탄동 성당 성가대" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">공지 머리말</label>
+            <input id="noticeGreeting" type="text" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500/30" placeholder="예: 찬미예수님! 이번 달 성가표 안내드립니다." />
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <label class="flex items-center gap-2.5 text-xs sm:text-sm text-stone-700 cursor-pointer">
+              <input id="optIncludeTitles" type="checkbox" class="rounded text-purple-700 focus:ring-purple-500" checked />
+              <span>가톨릭 성가 곡명 함께 표기</span>
+            </label>
+            <label class="flex items-center gap-2.5 text-xs sm:text-sm text-stone-700 cursor-pointer">
+              <input id="optIncludeLinks" type="checkbox" class="rounded text-purple-700 focus:ring-purple-500" checked />
+              <span>유튜브 음원 · 악보 링크 포함</span>
+            </label>
+            <label class="flex items-center gap-2.5 text-xs sm:text-sm text-stone-700 cursor-pointer">
+              <input id="optIncludeSATB" type="checkbox" class="rounded text-purple-700 focus:ring-purple-500" checked />
+              <span>S·A·T·B 파트별 연습 메모 포함</span>
+            </label>
+            <label class="flex items-center gap-2.5 text-xs sm:text-sm text-stone-700 cursor-pointer">
+              <input id="optIncludeSeason" type="checkbox" class="rounded text-purple-700 focus:ring-purple-500" checked />
+              <span>전례 시기 태그 표기 ([대림], [성탄] 등)</span>
+            </label>
+          </div>
+
+          <button id="btnRegenerateNotice" type="button" class="w-full py-2.5 rounded-xl text-sm font-bold bg-purple-700 text-white hover:bg-purple-800 transition-colors flex items-center justify-center gap-1.5">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>공지문 생성 / 새로고침</span>
+          </button>
+        </div>
+
+        <!-- Generated Text Preview & Copy -->
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-stone-200/80 p-4 sm:p-5 shadow-xs flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-base font-bold text-stone-900">6. 생성된 카카오톡 공지문</h2>
+              <p class="text-xs text-stone-500">내용을 직접 수정한 뒤 복사해 성가대 단톡방에 붙여넣을 수 있습니다.</p>
+            </div>
+            <button id="btnCopyNotice" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 text-stone-950 hover:bg-amber-500 shadow-xs transition-colors">
+              <i data-lucide="copy" class="w-4 h-4"></i>
+              <span>내용 복사 (카톡 붙여넣기)</span>
+            </button>
+          </div>
+          <textarea id="noticeOutput" rows="18" class="w-full flex-1 p-3.5 text-xs sm:text-sm leading-relaxed bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500/30 font-sans"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: KakaoTalk Monthly Image Card Generator -->
+    <section id="viewImage" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Image Controls -->
+        <div class="lg:col-span-4 bg-white rounded-2xl border border-stone-200/80 p-4 sm:p-5 shadow-xs space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-stone-900 flex items-center gap-2">
+              <i data-lucide="palette" class="w-4 h-4 text-purple-700"></i>
+              <span>카톡용 월간 성가 이미지</span>
+            </h2>
+            <p class="text-xs text-stone-500 mt-0.5">등록된 성가표를 깔끔한 한 장의 안내 이미지로 자동 생성합니다.</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">성가대 / 본당 명칭</label>
+            <input id="imgParishInput" type="text" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500/30" placeholder="예: 성가대 월간 성가표" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">안내 문구 (하단)</label>
+            <input id="imgFooterInput" type="text" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500/30" placeholder="예: 미사 30분 전 성가대실 연습 시작" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1.5">카드 디자인 테마</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-img-theme="advent" class="img-theme-btn px-3 py-2 rounded-xl text-xs font-semibold border text-left">대림 퍼플</button>
+              <button type="button" data-img-theme="christmas" class="img-theme-btn px-3 py-2 rounded-xl text-xs font-semibold border text-left">성탄 골드</button>
+              <button type="button" data-img-theme="ivory" class="img-theme-btn px-3 py-2 rounded-xl text-xs font-semibold border text-left">클래식 아이보리</button>
+              <button type="button" data-img-theme="ordinary" class="img-theme-btn px-3 py-2 rounded-xl text-xs font-semibold border text-left">연중 그린</button>
+            </div>
+          </div>
+
+          <label class="flex items-center gap-2.5 text-xs sm:text-sm text-stone-700 cursor-pointer pt-1">
+            <input id="imgShowTitles" type="checkbox" class="rounded text-purple-700 focus:ring-purple-500" checked />
+            <span>이미지에 성가 곡명 함께 표시</span>
+          </label>
+
+          <div class="pt-2 space-y-2">
+            <button id="btnDownloadPng" type="button" class="w-full py-2.5 rounded-xl text-sm font-bold bg-purple-700 text-white hover:bg-purple-800 shadow-xs transition-colors flex items-center justify-center gap-2">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>PNG 이미지 다운로드</span>
+            </button>
+            <button id="btnCopyPng" type="button" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-amber-400 text-stone-950 hover:bg-amber-500 transition-colors flex items-center justify-center gap-2">
+              <i data-lucide="clipboard-copy" class="w-4 h-4"></i>
+              <span>이미지 클립보드 복사</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Canvas Preview -->
+        <div class="lg:col-span-8 bg-stone-200/70 rounded-2xl border border-stone-300/70 p-3 sm:p-5 flex flex-col items-center justify-center">
+          <div class="w-full max-w-xl bg-white rounded-xl shadow-md overflow-hidden">
+            <canvas id="scheduleCanvas" class="w-full h-auto block"></canvas>
+          </div>
+          <p class="text-[11px] text-stone-500 mt-2.5">고해상도(2x) PNG로 저장되어 모바일 카카오톡에서 선명하게 보입니다.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL 1: Add / Edit Mass -->
+  <div id="massModal" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-stone-200 w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between bg-stone-50">
+        <h3 id="massModalTitle" class="text-base sm:text-lg font-bold text-stone-900">미사 · 성가 등록</h3>
+        <button id="btnCloseMassModal" type="button" class="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-200/60">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="massForm" class="p-5 overflow-y-auto space-y-4 text-sm">
+        <input type="hidden" id="mFieldId" />
+
+        <!-- Quick Slash Parser -->
+        <div class="bg-purple-50 border border-purple-200/80 rounded-xl p-3.5">
+          <label class="block text-xs font-bold text-purple-900 mb-1.5">
+            빠른 입력: 기존 슬래시 표기 붙여넣기 (입당/봉헌/성체/파견)
+          </label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="mSlashInput" type="text" placeholder="예: 89/237,210/157,498,170/소공동체가" class="flex-1 px-3 py-2 text-xs sm:text-sm bg-white border border-purple-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500/30" />
+            <button id="btnParseSlash" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-purple-700 text-white hover:bg-purple-800 shrink-0">
+              자동 분리
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">날짜</label>
+            <input id="mFieldDate" type="text" required placeholder="예: 12/6" class="w-full px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500/30" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-stone-700 mb-1">전례일 (주일 · 축일명)</label>
+            <input id="mFieldTitle" type="text" required placeholder="예: 대림 제2주일" class="w-full px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500/30" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">전례 시기</label>
+            <select id="mFieldSeason" class="w-full px-3 py-2 border border-stone-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-purple-500/30">
+              <option value="advent">대림시기 (보라)</option>
+              <option value="rose">대림 제3주일 · 장미주일 (분홍)</option>
+              <option value="christmas">성탄시기 · 대축일 (금/백)</option>
+              <option value="lent">사순시기 (보라/적갈)</option>
+              <option value="easter">부활시기 (백/금)</option>
+              <option value="ordinary">연중시기 (녹색)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">전례 특별 안내 (선택)</label>
+            <input id="mFieldNote" type="text" placeholder="예: 24일 밤미사 입당전 분향까지: 99" class="w-full px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500/30" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">입당성가 (쉼표 구분)</label>
+            <input id="mFieldEntrance" type="text" placeholder="예: 89" class="w-full px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500/30" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">봉헌성가 (쉼표 구분)</label>
+            <input id="mFieldOffertory" type="text" placeholder="예: 237, 210" class="w-full px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500/30" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">성체성가 (쉼표 구분)</label>
+            <input id="mFieldCommunion" type="text" placeholder="예: 157, 498, 170" class="w-full px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500/30" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">파견성가 (쉼표 구분)</label>
+            <input id="mFieldRecessional" type="text" placeholder="예: 소공동체가 또는 96" class="w-full px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500/30" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-stone-700 mb-1">☆ 특송 (성가 번호 또는 곡명/작곡가)</label>
+          <input id="mFieldSpecial" type="text" placeholder="예: 93 또는 기뻐하라 주님 오심을 (Don Besig)" class="w-full px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500/30" />
+        </div>
+
+        <div id="mModalPreview" class="bg-stone-50 border border-stone-200 rounded-xl p-3 text-xs text-stone-600"></div>
+
+        <div class="pt-2 flex items-center justify-end gap-2 border-t border-stone-100">
+          <button id="btnCancelMassModal" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-stone-100 text-stone-700 hover:bg-stone-200">취소</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-purple-700 text-white hover:bg-purple-800 shadow-xs">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Hymn Detail (번호·곡명·악보링크·유튜브음원·PDF/사진·S/A/T/B 파트별 자료) -->
+  <div id="hymnModal" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-stone-200 w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between bg-stone-50">
+        <div>
+          <span id="hModalPartBadge" class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-purple-100 text-purple-800 mb-1">입당</span>
+          <h3 id="hModalTitle" class="text-base sm:text-lg font-bold text-stone-900">성가 자료 · 파트별 연습 관리</h3>
+        </div>
+        <button id="btnCloseHymnModal" type="button" class="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-200/60">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="hymnForm" class="p-5 overflow-y-auto space-y-4 text-sm">
+        <input type="hidden" id="hMassId" />
+        <input type="hidden" id="hPartKey" />
+        <input type="hidden" id="hIndex" />
+
+        <!-- Basic Info: Number & Title -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">성가 번호 (또는 약칭)</label>
+            <input id="hNum" type="text" required class="w-full px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500/30" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-stone-700 mb-1">곡명 (번호 입력 시 자동 매칭)</label>
+            <input id="hTitle" type="text" placeholder="예: 주 하느님 자비로이" class="w-full px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500/30" />
+          </div>
+        </div>
+
+        <!-- Links: Sheet URL & YouTube Practice Audio -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">악보 링크 (URL)</label>
+            <div class="flex gap-1.5">
+              <input id="hSheetUrl" type="url" placeholder="https://..." class="flex-1 px-3 py-2 text-xs sm:text-sm border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500/30" />
+              <a id="hOpenSheetLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-2.5 py-2 rounded-lg bg-stone-100 text-stone-700 hover:bg-stone-200 text-xs font-semibold items-center">열기</a>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">유튜브 연습 음원 링크</label>
+            <div class="flex gap-1.5">
+              <input id="hYoutubeUrl" type="url" placeholder="https://youtube.com/watch?v=..." class="flex-1 px-3 py-2 text-xs sm:text-sm border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500/30" />
+              <a id="hOpenYoutubeLink" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-2.5 py-2 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 text-xs font-semibold items-center gap-1">
+                <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                <span>듣기</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Direct PDF / Image Sheet Upload -->
+        <div class="bg-stone-50 border border-stone-200 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-xs font-bold text-stone-800 flex items-center gap-1.5">
+                <i data-lucide="file-text" class="w-4 h-4 text-purple-700"></i>
+                <span>악보 PDF · 사진 직접 등록 및 보관</span>
+              </h4>
+              <p class="text-[11px] text-stone-500">이미지(JPG/PNG) 또는 PDF 악보를 등록해 앱에서 바로 열람하세요.</p>
+            </div>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-stone-300 text-stone-700 hover:bg-stone-100 cursor-pointer">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>파일 선택</span>
+              <input id="hFileInput" type="file" accept="image/*,.pdf,application/pdf" class="hidden" />
+            </label>
+          </div>
+          <div id="hFilePreviewBox" class="hidden bg-white border border-stone-200 rounded-lg p-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img id="hFileThumb" src="" alt="악보 미리보기" class="hidden w-12 h-12 object-cover rounded-md border border-stone-200 shrink-0" />
+              <div id="hPdfIcon" class="hidden w-12 h-12 rounded-md bg-rose-50 text-rose-700 flex items-center justify-center shrink-0 border border-rose-200">
+                <i data-lucide="file-text" class="w-5 h-5"></i>
+              </div>
+              <div class="min-w-0">
+                <p id="hFileName" class="text-xs font-semibold text-stone-800 truncate"></p>
+                <p id="hFileType" class="text-[11px] text-stone-500"></p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="btnViewUploadedFile" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-purple-50 text-purple-800 hover:bg-purple-100">크게 보기</button>
+              <button id="btnRemoveUploadedFile" type="button" class="px-2 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100">삭제</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SATB Part Practice Notes & Links -->
+        <div class="space-y-2.5">
+          <h4 class="text-xs font-bold text-stone-800 flex items-center gap-1.5">
+            <i data-lucide="users" class="w-4 h-4 text-indigo-700"></i>
+            <span>파트별 연습자료 관리 (소프라노 · 알토 · 테너 · 베이스)</span>
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="p-2.5 rounded-xl border border-rose-200/80 bg-rose-50/40 space-y-1.5">
+              <span class="text-xs font-bold text-rose-800">소프라노 (S)</span>
+              <input id="partNoteS" type="text" placeholder="연습 메모 (예: 2절 후렴 클라이맥스)" class="w-full px-2.5 py-1.5 text-xs bg-white border border-rose-200 rounded-lg focus:outline-none" />
+              <input id="partLinkS" type="url" placeholder="소프라노 파트 음원 URL (선택)" class="w-full px-2.5 py-1.5 text-xs bg-white border border-rose-200 rounded-lg focus:outline-none" />
+            </div>
+            <div class="p-2.5 rounded-xl border border-amber-200/80 bg-amber-50/40 space-y-1.5">
+              <span class="text-xs font-bold text-amber-900">알토 (A)</span>
+              <input id="partNoteA" type="text" placeholder="연습 메모 (예: 12마디 반음 주의)" class="w-full px-2.5 py-1.5 text-xs bg-white border border-amber-200 rounded-lg focus:outline-none" />
+              <input id="partLinkA" type="url" placeholder="알토 파트 음원 URL (선택)" class="w-full px-2.5 py-1.5 text-xs bg-white border border-amber-200 rounded-lg focus:outline-none" />
+            </div>
+            <div class="p-2.5 rounded-xl border border-sky-200/80 bg-sky-50/40 space-y-1.5">
+              <span class="text-xs font-bold text-sky-900">테너 (T)</span>
+              <input id="partNoteT" type="text" placeholder="연습 메모 (예: 브리지 박자 맞추기)" class="w-full px-2.5 py-1.5 text-xs bg-white border border-sky-200 rounded-lg focus:outline-none" />
+              <input id="partLinkT" type="url" placeholder="테너 파트 음원 URL (선택)" class="w-full px-2.5 py-1.5 text-xs bg-white border border-sky-200 rounded-lg focus:outline-none" />
+            </div>
+            <div class="p-2.5 rounded-xl border border-emerald-200/80 bg-emerald-50/40 space-y-1.5">
+              <span class="text-xs font-bold text-emerald-900">베이스 (B)</span>
+              <input id="partNoteB" type="text" placeholder="연습 메모 (예: 저음 호흡 유지)" class="w-full px-2.5 py-1.5 text-xs bg-white border border-emerald-200 rounded-lg focus:outline-none" />
+              <input id="partLinkB" type="url" placeholder="베이스 파트 음원 URL (선택)" class="w-full px-2.5 py-1.5 text-xs bg-white border border-emerald-200 rounded-lg focus:outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2 border-t border-stone-100">
+          <button id="btnCancelHymnModal" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-stone-100 text-stone-700 hover:bg-stone-200">취소</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-purple-700 text-white hover:bg-purple-800 shadow-xs">자료 저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Sheet Music Viewer (PDF / Image) -->
+  <div id="sheetViewerModal" class="hidden fixed inset-0 z-50 bg-stone-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b border-stone-200 flex items-center justify-between bg-stone-50">
+        <h3 id="viewerTitle" class="text-sm sm:text-base font-bold text-stone-900 truncate">악보 보기</h3>
+        <div class="flex items-center gap-2">
+          <a id="viewerDownloadBtn" href="#" download="sheet_music" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-purple-700 text-white hover:bg-purple-800">다운로드</a>
+          <button id="btnCloseViewer" type="button" class="p-1.5 rounded-lg text-stone-500 hover:bg-stone-200">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+      <div id="viewerBody" class="flex-1 overflow-auto bg-stone-100 p-4 flex items-center justify-center min-h-[320px]">
+        <!-- Image or PDF iframe injected here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: New Month Modal -->
+  <div id="newMonthModal" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-stone-200 w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-stone-900">새 연월 추가</h3>
+        <button id="btnCloseNewMonth" type="button" class="text-stone-400 hover:text-stone-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="newMonthForm" class="space-y-3">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">연도</label>
+            <input id="newYearInput" type="number" min="2024" max="2035" value="2027" required class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">월</label>
+            <input id="newMonthInput" type="number" min="1" max="12" value="1" required class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl" />
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-xs text-stone-700 cursor-pointer">
+          <input id="newMonthCopyCurrent" type="checkbox" class="rounded text-purple-700" checked />
+          <span>현재 보고 있는 달의 성가표를 함께 복사하기</span>
+        </label>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="btnCancelNewMonth" type="button" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-stone-100 text-stone-700">취소</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-purple-700 text-white hover:bg-purple-800">추가하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div class="bg-stone-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+      <span id="toastMessage">완료되었습니다</span>
+    </div>
+  </div>
+
+  <script>
+    // Verified Catholic Hymnal Dictionary (가톨릭 성가 번호 -> 곡명)
+    const HYMN_TITLES = {
+      "1": "나는 믿나이다",
+      "2": "주 하느님 크시도다",
+      "4": "찬양하라",
+      "10": "주를 찬미해",
+      "44": "평화를 주옵소서",
+      "45": "참사랑",
+      "70": "평화를 구하는 기도",
+      "71": "평화의 기도",
+      "73": "만민의 왕 그리스도",
+      "75": "주 그리스도 우리 왕",
+      "88": "임하소서 구세주여",
+      "89": "주 하느님 자비로이",
+      "90": "구세주 보내주소서",
+      "91": "구세주 빨리오사",
+      "92": "구세주 내 주 천주여",
+      "93": "임하소서 임마누엘",
+      "94": "하늘은 이슬비처럼",
+      "95": "별들을 지어내신 주",
+      "96": "하느님 약속하신 분",
+      "97": "구원의 메시아",
+      "98": "이사야 말씀하신",
+      "99": "고요한 밤 거룩한 밤",
+      "100": "동방의 별",
+      "101": "글로리아 높으신 이의 탄생",
+      "102": "어서 가 경배하세",
+      "103": "오늘 아기 예수",
+      "105": "사랑의 아기 예수",
+      "106": "찬바람 스치는 마구간",
+      "107": "천사의 찬송",
+      "109": "귀여운 아기들",
+      "111": "하늘 높은 곳에 영광",
+      "113": "성 요셉과 성 마리아",
+      "114": "나자렛 성가정",
+      "151": "주여 임하소서",
+      "157": "예수 우리 맘에 오소서",
+      "163": "생명의 성체여",
+      "165": "주의 잔치",
+      "166": "생명의 양식",
+      "170": "자애로운 예수",
+      "174": "사랑의 신비",
+      "175": "이보다 더 큰 은혜와",
+      "176": "믿음 소망 사랑",
+      "178": "성체 앞에",
+      "180": "주님의 작은 그릇",
+      "181": "신비로운 몸과 피",
+      "210": "나의 생명 드리니",
+      "211": "주여 나의 몸과 맘",
+      "212": "너그러이 받으소서",
+      "213": "제단에 예물을 드리려 할 때",
+      "217": "정성어린 우리 제물",
+      "219": "주여 몸과 맘 다 바치오니",
+      "230": "평안함을 주소서",
+      "231": "영원한 안식을 주소서",
+      "236": "사랑하올 어머니",
+      "237": "주 예수 어머니",
+      "241": "바다의 별이신 성모",
+      "258": "구세주의 어머니여",
+      "484": "기쁘다 구주 오셨네",
+      "498": "예수여 기리리다",
+      "508": "아베 베룸",
+      "소공동체가": "소공동체가 (생활성가)"
+    };
+
+    const SEASON_META = {
+      advent: { label: "대림", full: "대림시기", border: "border-l-purple-600", badge: "bg-purple-100 text-purple-800", dateBg: "bg-purple-700 text-white" },
+      rose: { label: "장미주일", full: "대림(장미)", border: "border-l-pink-600", badge: "bg-pink-100 text-pink-800", dateBg: "bg-pink-700 text-white" },
+      christmas: { label: "성탄", full: "성탄·축일", border: "border-l-amber-500", badge: "bg-amber-100 text-amber-900", dateBg: "bg-amber-600 text-white" },
+      lent: { label: "사순", full: "사순시기", border: "border-l-violet-800", badge: "bg-violet-100 text-violet-900", dateBg: "bg-violet-800 text-white" },
+      easter: { label: "부활", full: "부활시기", border: "border-l-yellow-500", badge: "bg-yellow-100 text-yellow-900", dateBg: "bg-yellow-600 text-white" },
+      ordinary: { label: "연중", full: "연중시기", border: "border-l-emerald-600", badge: "bg-emerald-100 text-emerald-800", dateBg: "bg-emerald-700 text-white" }
+    };
+
+    const PART_CONFIG = [
+      { key: "entrance", label: "입당", badge: "bg-purple-50 text-purple-800 border-purple-200" },
+      { key: "offertory", label: "봉헌", badge: "bg-sky-50 text-sky-800 border-sky-200" },
+      { key: "communion", label: "성체", badge: "bg-emerald-50 text-emerald-800 border-emerald-200" },
+      { key: "recessional", label: "파견", badge: "bg-amber-50 text-amber-800 border-amber-200" }
+    ];
+
+    function makeHymnItem(raw) {
+      const num = String(raw || "").trim();
+      return {
+        num,
+        title: HYMN_TITLES[num] || "",
+        sheetUrl: "",
+        youtubeUrl: "",
+        fileData: null,
+        parts: { S: { note: "", link: "" }, A: { note: "", link: "" }, T: { note: "", link: "" }, B: { note: "", link: "" } }
+      };
+    }
+
+    const INITIAL_MONTHS = {
+      "2026-11": {
+        label: "2026년 11월",
+        masses: [
+          {
+            id: "m-261101",
+            date: "11/1",
+            title: "모든 성인 대축일",
+            season: "ordinary",
+            note: "",
+            entrance: [makeHymnItem("45")],
+            offertory: [makeHymnItem("70")],
+            communion: [makeHymnItem("166"), makeHymnItem("231")],
+            recessional: [makeHymnItem("2")],
+            special: makeHymnItem("508")
+          },
+          {
+            id: "m-261108",
+            date: "11/8",
+            title: "연중 제32주일",
+            season: "ordinary",
+            note: "",
+            entrance: [makeHymnItem("1")],
+            offertory: [makeHymnItem("210")],
+            communion: [makeHymnItem("151"), makeHymnItem("230")],
+            recessional: [makeHymnItem("44")],
+            special: makeHymnItem("71")
+          },
+          {
+            id: "m-261115",
+            date: "11/15",
+            title: "연중 제33주일",
+            season: "ordinary",
+            note: "",
+            entrance: [makeHymnItem("4")],
+            offertory: [makeHymnItem("213")],
+            communion: [makeHymnItem("174")],
+            recessional: [makeHymnItem("10")],
+            special: null
+          },
+          {
+            id: "m-261122",
+            date: "11/22",
+            title: "온 누리의 임금이신 우리 주 예수 그리스도왕 대축일",
+            season: "ordinary",
+            note: "",
+            entrance: [makeHymnItem("73")],
+            offertory: [makeHymnItem("219")],
+            communion: [makeHymnItem("180")],
+            recessional: [makeHymnItem("75")],
+            special: null
+          },
+          {
+            id: "m-261129",
+            date: "11/29",
+            title: "대림 제1주일",
+            season: "advent",
+            note: "",
+            entrance: [makeHymnItem("88")],
+            offertory: [makeHymnItem("217")],
+            communion: [makeHymnItem("157")],
+            recessional: [makeHymnItem("90")],
+            special: null
+          }
+        ]
+      },
+      "2026-12": {
+        label: "2026년 12월",
+        masses: [
+          {
+            id: "m-261206",
+            date: "12/6",
+            title: "대림 제2주일",
+            season: "advent",
+            note: "",
+            entrance: [makeHymnItem("89")],
+            offertory: [makeHymnItem("237"), makeHymnItem("210")],
+            communion: [makeHymnItem("157"), makeHymnItem("498"), makeHymnItem("170")],
+            recessional: [makeHymnItem("소공동체가")],
+            special: makeHymnItem("93")
+          },
+          {
+            id: "m-261213",
+            date: "12/13",
+            title: "대림 제3주일",
+            season: "rose",
+            note: "",
+            entrance: [makeHymnItem("92")],
+            offertory: [makeHymnItem("217"), makeHymnItem("236")],
+            communion: [makeHymnItem("163"), makeHymnItem("151"), makeHymnItem("178")],
+            recessional: [makeHymnItem("96")],
+            special: makeHymnItem("기뻐하라 주님 오심을 (Don Besig)")
+          },
+          {
+            id: "m-261220",
+            date: "12/20",
+            title: "대림 제4주일",
+            season: "advent",
+            note: "",
+            entrance: [makeHymnItem("91")],
+            offertory: [makeHymnItem("241"), makeHymnItem("211")],
+            communion: [makeHymnItem("180"), makeHymnItem("174"), makeHymnItem("175")],
+            recessional: [makeHymnItem("97")],
+            special: makeHymnItem("94")
+          },
+          {
+            id: "m-261224",
+            date: "12/24,25",
+            title: "주님 성탄 대축일",
+            season: "christmas",
+            note: "24일 밤미사 입당전 분향까지: 99 (고요한 밤 거룩한 밤)",
+            entrance: [makeHymnItem("102")],
+            offertory: [makeHymnItem("111"), makeHymnItem("105")],
+            communion: [makeHymnItem("103"), makeHymnItem("106"), makeHymnItem("107"), makeHymnItem("109")],
+            recessional: [makeHymnItem("484")],
+            special: makeHymnItem("Joy to the World-Allelujah (G.F.Handel Arr.by Ralph Carmichael)")
+          },
+          {
+            id: "m-261227",
+            date: "12/27",
+            title: "예수, 마리아, 요셉의 성가정 축일",
+            season: "christmas",
+            note: "",
+            entrance: [makeHymnItem("114")],
+            offertory: [makeHymnItem("212"), makeHymnItem("258")],
+            communion: [makeHymnItem("176"), makeHymnItem("165"), makeHymnItem("181")],
+            recessional: [makeHymnItem("113")],
+            special: makeHymnItem("사랑의 종소리 (김 석균)")
+          }
+        ]
+      }
+    };
+
+    const STORAGE_KEY = "catholic_choir_conductor_v1";
+
+    let state = {
+      currentMonth: "2026-12",
+      activeTab: "schedule", // schedule | notice | image
+      seasonFilter: "all",
+      searchQuery: "",
+      parishName: "성가대",
+      greeting: "찬미예수님! 이번 달 성가표 및 연습 자료 안내드립니다.",
+      imgFooter: "미사 30분 전 성가대실에 모여 연습합니다.",
+      imgTheme: "advent",
+      imgShowTitles: true,
+      months: JSON.parse(JSON.stringify(INITIAL_MONTHS))
+    };
+
+    let tempUploadedFile = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.months && typeof parsed.months === "object") state.months = parsed.months;
+        if (parsed.currentMonth && state.months[parsed.currentMonth]) state.currentMonth = parsed.currentMonth;
+        if (parsed.parishName) state.parishName = parsed.parishName;
+        if (parsed.greeting) state.greeting = parsed.greeting;
+        if (parsed.imgFooter) state.imgFooter = parsed.imgFooter;
+        if (parsed.imgTheme) state.imgTheme = parsed.imgTheme;
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          currentMonth: state.currentMonth,
+          parishName: state.parishName,
+          greeting: state.greeting,
+          imgFooter: state.imgFooter,
+          imgTheme: state.imgTheme,
+          months: state.months
+        }));
+      } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      document.getElementById("toastMessage").textContent = msg;
+      el.classList.remove("opacity-0", "translate-y-2");
+      el.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add("opacity-0", "translate-y-2");
+        el.classList.remove("opacity-100", "translate-y-0");
+      }, 2500);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast("카카오톡 공지문을 복사했습니다!"),
+          () => fallbackCopy(text)
+        );
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("카카오톡 공지문을 복사했습니다!");
+      } catch (e) {
+        showToast("복사에 실패했습니다.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function getSortedMonthKeys() {
+      return Object.keys(state.months).sort();
+    }
+
+    function getCurrentMonthData() {
+      return state.months[state.currentMonth] || { label: state.currentMonth, masses: [] };
+    }
+
+    function countResources(hymn) {
+      if (!hymn) return 0;
+      let count = 0;
+      if (hymn.sheetUrl) count++;
+      if (hymn.youtubeUrl) count++;
+      if (hymn.fileData) count++;
+      if (hymn.parts) {
+        ["S", "A", "T", "B"].forEach((p) => {
+          if (hymn.parts[p] && (hymn.parts[p].note || hymn.parts[p].link)) count++;
+        });
+      }
+      return count;
+    }
+
+    function renderMonthSelector() {
+      const keys = getSortedMonthKeys();
+      const select = document.getElementById("monthSelect");
+      select.innerHTML = keys
+        .map((k) => `<option value="${escapeHtml(k)}" ${k === state.currentMonth ? "selected" : ""}>${escapeHtml(state.months[k].label)}</option>`)
+        .join("");
+    }
+
+    function renderTabs() {
+      const tabs = [
+        { id: "schedule", el: document.getElementById("tabSchedule"), view: document.getElementById("viewSchedule") },
+        { id: "notice", el: document.getElementById("tabNotice"), view: document.getElementById("viewNotice") },
+        { id: "image", el: document.getElementById("tabImage"), view: document.getElementById("viewImage") }
+      ];
+      tabs.forEach((t) => {
+        const active = state.activeTab === t.id;
+        t.el.className = active
+          ? "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-white text-purple-800 shadow-xs transition-all flex items-center gap-1.5"
+          : "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium text-stone-600 hover:text-stone-900 transition-all flex items-center gap-1.5";
+        if (active) t.view.classList.remove("hidden");
+        else t.view.classList.add("hidden");
+      });
+    }
+
+    function renderScheduleView() {
+      const monthData = getCurrentMonthData();
+      const masses = monthData.masses || [];
+
+      // Season filters
+      const filterOpts = [
+        { id: "all", label: `전체 (${masses.length})` },
+        { id: "advent", label: "대림·장미" },
+        { id: "christmas", label: "성탄·축일" },
+        { id: "lent", label: "사순" },
+        { id: "easter", label: "부활" },
+        { id: "ordinary", label: "연중" }
+      ];
+      document.getElementById("seasonFilters").innerHTML = filterOpts
+        .map((f) => {
+          const active = state.seasonFilter === f.id;
+          return `<button type="button" data-season-filter="${f.id}" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+            active ? "bg-purple-700 text-white" : "bg-stone-100 text-stone-600 hover:bg-stone-200/70"
+          }">${f.label}</button>`;
+        })
+        .join("");
+
+      const q = state.searchQuery.trim().toLowerCase();
+      const filtered = masses.filter((m) => {
+        if (state.seasonFilter !== "all") {
+          if (state.seasonFilter === "advent" && m.season !== "advent" && m.season !== "rose") return false;
+          if (state.seasonFilter !== "advent" && m.season !== state.seasonFilter) return false;
+        }
+        if (!q) return true;
+        const bag = [m.date, m.title, m.note, m.special ? `${m.special.num} ${m.special.title}` : ""];
+        PART_CONFIG.forEach((p) => {
+          (m[p.key] || []).forEach((h) => {
+            bag.push(h.num, h.title);
+          });
+        });
+        return bag.join(" ").toLowerCase().includes(q);
+      });
+
+      const listEl = document.getElementById("massList");
+      const emptyEl = document.getElementById("emptyMassState");
+
+      if (masses.length === 0) {
+        listEl.innerHTML = "";
+        emptyEl.classList.remove("hidden");
+        return;
+      }
+      emptyEl.classList.add("hidden");
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="bg-white rounded-2xl border border-stone-200 p-8 text-center text-sm text-stone-500">검색 조건에 맞는 미사가 없습니다.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map((mass) => {
+          const meta = SEASON_META[mass.season] || SEASON_META.advent;
+          const partsHtml = PART_CONFIG.map((part) => {
+            const items = mass[part.key] || [];
+            const chips = items
+              .map((h, idx) => {
+                const resCount = countResources(h);
+                const hasPdf = !!h.fileData;
+                const hasYt = !!h.youtubeUrl;
+                const titleText = h.title && h.title !== h.num ? h.title : "";
+                return `
+                  <button type="button" data-open-hymn="${escapeHtml(mass.id)}::${part.key}::${idx}" class="w-full text-left p-2.5 rounded-xl bg-white border border-stone-200 hover:border-purple-400 hover:shadow-xs transition-all group">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-bold text-xs sm:text-sm text-stone-900 group-hover:text-purple-800">${escapeHtml(h.num)}${/^\d+$/.test(h.num) ? "번" : ""}</span>
+                      <div class="flex items-center gap-1 shrink-0">
+                        ${hasPdf ? `<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-bold">악보</span>` : ""}
+                        ${hasYt ? `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">음원</span>` : ""}
+                        ${resCount > 0 ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">자료 ${resCount}</span>` : `<span class="text-[10px] text-stone-400 group-hover:text-purple-600">+ 자료</span>`}
+                      </div>
+                    </div>
+                    ${titleText ? `<div class="text-xs text-stone-600 truncate mt-0.5">${escapeHtml(titleText)}</div>` : ""}
+                  </button>
+                `;
+              })
+              .join("");
+
+            return `
+              <div class="bg-stone-50/80 rounded-xl p-3 border border-stone-200/60 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="px-2 py-0.5 rounded-md text-xs font-bold border ${part.badge}">${part.label}</span>
+                  <span class="text-[11px] text-stone-400">${items.length}곡</span>
+                </div>
+                <div class="space-y-1.5">${chips || `<span class="text-xs text-stone-400">-</span>`}</div>
+              </div>
+            `;
+          }).join("");
+
+          const sp = mass.special;
+          const spCount = sp ? countResources(sp) : 0;
+          const spLabel = sp ? (sp.title && sp.title !== sp.num ? `${sp.num}번 · ${sp.title}` : /^\d+$/.test(sp.num) ? `${sp.num}번` : sp.num) : "";
+
+          return `
+            <article class="bg-white rounded-2xl shadow-sm border border-stone-200/80 border-l-4 ${meta.border} p-4 sm:p-5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-3 py-1 rounded-xl text-sm font-bold ${meta.dateBg}">${escapeHtml(mass.date)}</span>
+                  <h2 class="text-base sm:text-lg font-bold text-stone-900">${escapeHtml(mass.title)}</h2>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${meta.badge}">${meta.full}</span>
+                </div>
+                <div class="flex items-center gap-1.5 no-print">
+                  <button type="button" data-edit-mass="${escapeHtml(mass.id)}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                    <span>수정</span>
+                  </button>
+                  <button type="button" data-delete-mass="${escapeHtml(mass.id)}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100" title="삭제">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+
+              ${
+                mass.note
+                  ? `<div class="mb-3.5 px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200/80 text-xs sm:text-sm text-amber-950 flex items-center gap-2">
+                      <i data-lucide="bell" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                      <span class="font-medium">${escapeHtml(mass.note)}</span>
+                    </div>`
+                  : ""
+              }
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">${partsHtml}</div>
+
+              ${
+                sp
+                  ? `<div class="mt-3">
+                      <button type="button" data-open-hymn="${escapeHtml(mass.id)}::special::0" class="w-full text-left px-3.5 py-2.5 rounded-xl border border-amber-200 bg-gradient-to-r from-amber-50 to-orange-50/40 hover:border-amber-400 flex items-center justify-between gap-2 transition-all">
+                        <div class="flex items-center gap-2 min-w-0">
+                          <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-amber-200/80 text-amber-950 shrink-0">☆ 특송</span>
+                          <span class="text-xs sm:text-sm font-semibold text-stone-900 truncate">${escapeHtml(spLabel)}</span>
+                        </div>
+                        <span class="text-[11px] font-semibold ${spCount > 0 ? "text-emerald-700" : "text-amber-700"} shrink-0">
+                          ${spCount > 0 ? `자료 ${spCount}개` : "+ 악보/음원/파트자료"}
+                        </span>
+                      </button>
+                    </div>`
+                  : ""
+              }
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function generateNoticeText() {
+      const monthData = getCurrentMonthData();
+      const incTitles = document.getElementById("optIncludeTitles").checked;
+      const incLinks = document.getElementById("optIncludeLinks").checked;
+      const incSATB = document.getElementById("optIncludeSATB").checked;
+      const incSeason = document.getElementById("optIncludeSeason").checked;
+      const parish = document.getElementById("noticeParishName").value.trim() || "성가대";
+      const greeting = document.getElementById("noticeGreeting").value.trim();
+
+      const lines = [`◆ ${parish} ${monthData.label} 성가표 ◆`];
+      if (greeting) lines.push(greeting);
+      lines.push("");
+
+      (monthData.masses || []).forEach((m) => {
+        const meta = SEASON_META[m.season] || SEASON_META.advent;
+        const seasonTag = incSeason ? ` [${meta.label}]` : "";
+        lines.push(`📅 ${m.date} ${m.title}${seasonTag}`);
+        if (m.note) lines.push(`  ※ ${m.note}`);
+
+        const fmtArr = (arr) =>
+          (arr || [])
+            .map((h) => (incTitles && h.title && h.title !== h.num ? `${h.num}(${h.title})` : h.num))
+            .join(", ");
+
+        lines.push(`  • 입당: ${fmtArr(m.entrance)}`);
+        lines.push(`  • 봉헌: ${fmtArr(m.offertory)}`);
+        lines.push(`  • 성체: ${fmtArr(m.communion)}`);
+        lines.push(`  • 파견: ${fmtArr(m.recessional)}`);
+        if (m.special) {
+          const spStr = incTitles && m.special.title && m.special.title !== m.special.num ? `${m.special.num} (${m.special.title})` : m.special.num;
+          lines.push(`  ☆ 특송: ${spStr}`);
+        }
+
+        if (incLinks || incSATB) {
+          const allHymns = [...(m.entrance || []), ...(m.offertory || []), ...(m.communion || []), ...(m.recessional || [])];
+          if (m.special) allHymns.push(m.special);
+          allHymns.forEach((h) => {
+            if (incLinks && (h.youtubeUrl || h.sheetUrl)) {
+              if (h.youtubeUrl) lines.push(`    ▶ ${h.num} 연습음원: ${h.youtubeUrl}`);
+              if (h.sheetUrl) lines.push(`    📄 ${h.num} 악보: ${h.sheetUrl}`);
+            }
+            if (incSATB && h.parts) {
+              ["S", "A", "T", "B"].forEach((p) => {
+                const info = h.parts[p];
+                if (info && (info.note || info.link)) {
+                  lines.push(`    [${p}파트] ${h.num}: ${[info.note, info.link].filter(Boolean).join(" / ")}`);
+                }
+              });
+            }
+          });
+        }
+        lines.push("");
+      });
+
+      document.getElementById("noticeOutput").value = lines.join("\n").trim();
+    }
+
+    // Canvas Image Generator
+    const IMG_THEMES = {
+      advent: { bg: "#FAF8FF", header1: "#4C1D95", header2: "#6D28D9", accent: "#7C3AED", border: "#DDD6FE", title: "#FFFFFF", sub: "#EDE9FE" },
+      christmas: { bg: "#FFFDF7", header1: "#92400E", header2: "#D97706", accent: "#B45309", border: "#FDE68A", title: "#FFFFFF", sub: "#FEF3C7" },
+      ivory: { bg: "#FAF9F5", header1: "#292524", header2: "#44403C", accent: "#57534E", border: "#E7E5E4", title: "#FFFFFF", sub: "#E7E5E4" },
+      ordinary: { bg: "#F6FBF8", header1: "#065F46", header2: "#059669", accent: "#047857", border: "#A7F3D0", title: "#FFFFFF", sub: "#D1FAE5" }
+    };
+
+    function drawScheduleCanvas() {
+      const canvas = document.getElementById("scheduleCanvas");
+      const ctx = canvas.getContext("2d");
+      const monthData = getCurrentMonthData();
+      const masses = monthData.masses || [];
+      const theme = IMG_THEMES[state.imgTheme] || IMG_THEMES.advent;
+      const showTitles = document.getElementById("imgShowTitles").checked;
+      const parish = document.getElementById("imgParishInput").value.trim() || "성가대 월간 성가표";
+      const footerText = document.getElementById("imgFooterInput").value.trim();
+
+      const W = 900;
+      const cardH = 205;
+      const headerH = 148;
+      const footerH = 74;
+      const gap = 18;
+      const extraNoteH = masses.reduce((acc, m) => acc + (m.note ? 34 : 0), 0);
+      const H = headerH + 28 + Math.max(1, masses.length) * (cardH + gap) + extraNoteH + footerH;
+
+      const scale = 2;
+      canvas.width = W * scale;
+      canvas.height = H * scale;
+      ctx.scale(scale, scale);
+
+      // Background
+      ctx.fillStyle = theme.bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Header Gradient
+      const grad = ctx.createLinearGradient(0, 0, W, headerH);
+      grad.addColorStop(0, theme.header1);
+      grad.addColorStop(1, theme.header2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, headerH);
+
+      // Header Text
+      ctx.fillStyle = theme.sub;
+      ctx.font = "600 18px 'Noto Sans KR', sans-serif";
+      ctx.fillText(parish, 42, 48);
+
+      ctx.fillStyle = theme.title;
+      ctx.font = "800 34px 'Noto Sans KR', sans-serif";
+      ctx.fillText(`${monthData.label} 성가 안내표`, 42, 96);
+
+      ctx.fillStyle = theme.sub;
+      ctx.font = "500 15px 'Noto Sans KR', sans-serif";
+      ctx.fillText("입당 · 봉헌 · 성체 · 파견 · ☆ 특송", 42, 126);
+
+      // Cards
+      let y = headerH + 28;
+      if (masses.length === 0) {
+        ctx.fillStyle = "#78716C";
+        ctx.font = "600 20px 'Noto Sans KR', sans-serif";
+        ctx.fillText("등록된 성가표가 없습니다.", 42, y + 60);
+      } else {
+        masses.forEach((m) => {
+          const ch = cardH + (m.note ? 34 : 0);
+          // Card Box
+          ctx.fillStyle = "#FFFFFF";
+          roundRect(ctx, 32, y, W - 64, ch, 16, true, false);
+          ctx.strokeStyle = theme.border;
+          ctx.lineWidth = 2;
+          roundRect(ctx, 32, y, W - 64, ch, 16, false, true);
+
+          // Date Pill
+          const sMeta = SEASON_META[m.season] || SEASON_META.advent;
+          const dateColor = m.season === "christmas" ? "#D97706" : m.season === "rose" ? "#BE185D" : m.season === "ordinary" ? "#059669" : theme.accent;
+          ctx.fillStyle = dateColor;
+          roundRect(ctx, 52, y + 18, 108, 34, 10, true, false);
+          ctx.fillStyle = "#FFFFFF";
+          ctx.font = "700 16px 'Noto Sans KR', sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(m.date, 106, y + 41);
+          ctx.textAlign = "left";
+
+          // Feast Title
+          ctx.fillStyle = "#1C1917";
+          ctx.font = "700 21px 'Noto Sans KR', sans-serif";
+          ctx.fillText(m.title, 174, y + 42);
+
+          // Season Label on Right
+          ctx.fillStyle = "#78716C";
+          ctx.font = "600 14px 'Noto Sans KR', sans-serif";
+          ctx.textAlign = "right";
+          ctx.fillText(sMeta.full, W - 54, y + 40);
+          ctx.textAlign = "left";
+
+          let rowY = y + 76;
+          if (m.note) {
+            ctx.fillStyle = "#FEF3C7";
+            roundRect(ctx, 52, rowY - 14, W - 104, 28, 8, true, false);
+            ctx.fillStyle = "#92400E";
+            ctx.font = "600 14px 'Noto Sans KR', sans-serif";
+            ctx.fillText(`※ ${m.note}`, 64, rowY + 5);
+            rowY += 34;
+          }
+
+          // 4 Parts rows
+          const fmtLine = (arr) =>
+            (arr || [])
+              .map((h) => (showTitles && h.title && h.title !== h.num ? `${h.num} ${h.title}` : h.num))
+              .join("  ·  ");
+
+          const rows = [
+            { tag: "입당", color: "#6D28D9", text: fmtLine(m.entrance) },
+            { tag: "봉헌", color: "#0369A1", text: fmtLine(m.offertory) },
+            { tag: "성체", color: "#047857", text: fmtLine(m.communion) },
+            { tag: "파견", color: "#B45309", text: fmtLine(m.recessional) }
+          ];
+
+          rows.forEach((r, idx) => {
+            const ry = rowY + idx * 24;
+            ctx.fillStyle = r.color;
+            ctx.font = "700 15px 'Noto Sans KR', sans-serif";
+            ctx.fillText(r.tag, 54, ry);
+
+            ctx.fillStyle = "#292524";
+            ctx.font = "500 15px 'Noto Sans KR', sans-serif";
+            ctx.fillText(truncateCanvasText(ctx, r.text || "-", W - 170), 104, ry);
+          });
+
+          // Special Anthem
+          if (m.special) {
+            const sy = rowY + 100;
+            const spText = showTitles && m.special.title && m.special.title !== m.special.num ? `${m.special.num} · ${m.special.title}` : m.special.num;
+            ctx.fillStyle = "#FFFBEB";
+            roundRect(ctx, 52, sy - 16, W - 104, 28, 8, true, false);
+            ctx.fillStyle = "#B45309";
+            ctx.font = "700 14px 'Noto Sans KR', sans-serif";
+            ctx.fillText(`☆ 특송: ${truncateCanvasText(ctx, spText, W - 190)}`, 64, sy + 3);
+          }
+
+          y += ch + gap;
+        });
+      }
+
+      // Footer
+      ctx.fillStyle = "#57534E";
+      ctx.font = "500 15px 'Noto Sans KR', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(footerText || "주님의 은총 속에서 아름다운 찬양 봉헌되시길 바랍니다.", W / 2, H - 28);
+      ctx.textAlign = "left";
+
+      // Theme buttons active state
+      document.querySelectorAll(".img-theme-btn").forEach((btn) => {
+        const active = btn.getAttribute("data-img-theme") === state.imgTheme;
+        btn.className = active
+          ? "img-theme-btn px-3 py-2 rounded-xl text-xs font-bold border border-purple-600 bg-purple-50 text-purple-900 text-left"
+          : "img-theme-btn px-3 py-2 rounded-xl text-xs font-medium border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 text-left";
+      });
+    }
+
+    function truncateCanvasText(ctx, text, maxW) {
+      if (ctx.measureText(text).width <= maxW) return text;
+      let t = text;
+      while (t.length > 0 && ctx.measureText(t + "...").width > maxW) {
+        t = t.slice(0, -1);
+      }
+      return t + "...";
+    }
+
+    function roundRect(ctx, x, y, width, height, radius, fill, stroke) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+      if (fill) ctx.fill();
+      if (stroke) ctx.stroke();
+    }
+
+    function renderAll() {
+      renderMonthSelector();
+      renderTabs();
+      renderScheduleView();
+      if (state.activeTab === "notice") generateNoticeText();
+      if (state.activeTab === "image") drawScheduleCanvas();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Mass Modal Helpers
+    function updateMassModalPreview() {
+      const parse = (id) =>
+        document
+          .getElementById(id)
+          .value.split(",")
+          .map((s) => s.trim())
+          .filter(Boolean)
+          .map((n) => (HYMN_TITLES[n] ? `${n}(${HYMN_TITLES[n]})` : n))
+          .join(", ") || "-";
+
+      const sp = document.getElementById("mFieldSpecial").value.trim();
+      const spTxt = sp ? (HYMN_TITLES[sp] ? `${sp}(${HYMN_TITLES[sp]})` : sp) : "-";
+
+      document.getElementById("mModalPreview").innerHTML = `
+        <div class="font-bold text-stone-700 mb-1">가톨릭 성가 곡명 자동 매칭 미리보기</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1">
+          <div><span class="font-semibold text-purple-700">입당:</span> ${escapeHtml(parse("mFieldEntrance"))}</div>
+          <div><span class="font-semibold text-sky-700">봉헌:</span> ${escapeHtml(parse("mFieldOffertory"))}</div>
+          <div><span class="font-semibold text-emerald-700">성체:</span> ${escapeHtml(parse("mFieldCommunion"))}</div>
+          <div><span class="font-semibold text-amber-700">파견:</span> ${escapeHtml(parse("mFieldRecessional"))}</div>
+        </div>
+        <div class="mt-1"><span class="font-semibold text-amber-800">☆ 특송:</span> ${escapeHtml(spTxt)}</div>
+      `;
+    }
+
+    function openMassModal(massId) {
+      document.getElementById("mSlashInput").value = "";
+      if (!massId) {
+        document.getElementById("massModalTitle").textContent = "새 미사 · 전례일 추가";
+        document.getElementById("mFieldId").value = "";
+        document.getElementById("mFieldDate").value = "";
+        document.getElementById("mFieldTitle").value = "";
+        document.getElementById("mFieldSeason").value = "advent";
+        document.getElementById("mFieldNote").value = "";
+        document.getElementById("mFieldEntrance").value = "";
+        document.getElementById("mFieldOffertory").value = "";
+        document.getElementById("mFieldCommunion").value = "";
+        document.getElementById("mFieldRecessional").value = "";
+        document.getElementById("mFieldSpecial").value = "";
+      } else {
+        const m = (getCurrentMonthData().masses || []).find((item) => item.id === massId);
+        if (!m) return;
+        document.getElementById("massModalTitle").textContent = "미사 · 성가표 수정";
+        document.getElementById("mFieldId").value = m.id;
+        document.getElementById("mFieldDate").value = m.date;
+        document.getElementById("mFieldTitle").value = m.title;
+        document.getElementById("mFieldSeason").value = m.season;
+        document.getElementById("mFieldNote").value = m.note || "";
+        document.getElementById("mFieldEntrance").value = (m.entrance || []).map((h) => h.num).join(", ");
+        document.getElementById("mFieldOffertory").value = (m.offertory || []).map((h) => h.num).join(", ");
+        document.getElementById("mFieldCommunion").value = (m.communion || []).map((h) => h.num).join(", ");
+        document.getElementById("mFieldRecessional").value = (m.recessional || []).map((h) => h.num).join(", ");
+        document.getElementById("mFieldSpecial").value = m.special ? m.special.num : "";
+      }
+      updateMassModalPreview();
+      document.getElementById("massModal").classList.remove("hidden");
+    }
+
+    // Hymn Detail Modal Helpers
+    function updateUploadedFilePreview() {
+      const box = document.getElementById("hFilePreviewBox");
+      const thumb = document.getElementById("hFileThumb");
+      const pdfIcon = document.getElementById("hPdfIcon");
+      if (!tempUploadedFile) {
+        box.classList.add("hidden");
+        return;
+      }
+      box.classList.remove("hidden");
+      document.getElementById("hFileName").textContent = tempUploadedFile.name;
+      document.getElementById("hFileType").textContent = tempUploadedFile.type === "application/pdf" ? "PDF 악보 파일" : "이미지 악보 파일";
+      if (tempUploadedFile.type.startsWith("image/")) {
+        thumb.src = tempUploadedFile.dataUrl;
+        thumb.classList.remove("hidden");
+        pdfIcon.classList.add("hidden");
+      } else {
+        thumb.classList.add("hidden");
+        pdfIcon.classList.remove("hidden");
+      }
+    }
+
+    function openHymnModal(massId, partKey, idx) {
+      const m = (getCurrentMonthData().masses || []).find((item) => item.id === massId);
+      if (!m) return;
+      const hymn = partKey === "special" ? m.special : (m[partKey] || [])[idx];
+      if (!hymn) return;
+
+      document.getElementById("hMassId").value = massId;
+      document.getElementById("hPartKey").value = partKey;
+      document.getElementById("hIndex").value = idx;
+
+      const partNames = { entrance: "입당성가", offertory: "봉헌성가", communion: "성체성가", recessional: "파견성가", special: "☆ 특송" };
+      document.getElementById("hModalPartBadge").textContent = `${m.date} ${m.title} · ${partNames[partKey] || ""}`;
+
+      document.getElementById("hNum").value = hymn.num || "";
+      document.getElementById("hTitle").value = hymn.title || "";
+      document.getElementById("hSheetUrl").value = hymn.sheetUrl || "";
+      document.getElementById("hYoutubeUrl").value = hymn.youtubeUrl || "";
+
+      const openSheet = document.getElementById("hOpenSheetLink");
+      if (hymn.sheetUrl) {
+        openSheet.href = hymn.sheetUrl;
+        openSheet.classList.remove("hidden");
+        openSheet.classList.add("inline-flex");
+      } else {
+        openSheet.classList.add("hidden");
+      }
+
+      const openYt = document.getElementById("hOpenYoutubeLink");
+      if (hymn.youtubeUrl) {
+        openYt.href = hymn.youtubeUrl;
+        openYt.classList.remove("hidden");
+        openYt.classList.add("inline-flex");
+      } else {
+        openYt.classList.add("hidden");
+      }
+
+      tempUploadedFile = hymn.fileData ? { ...hymn.fileData } : null;
+      document.getElementById("hFileInput").value = "";
+      updateUploadedFilePreview();
+
+      const parts = hymn.parts || { S: {}, A: {}, T: {}, B: {} };
+      ["S", "A", "T", "B"].forEach((p) => {
+        document.getElementById(`partNote${p}`).value = (parts[p] && parts[p].note) || "";
+        document.getElementById(`partLink${p}`).value = (parts[p] && parts[p].link) || "";
+      });
+
+      document.getElementById("hymnModal").classList.remove("hidden");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Event Listeners
+    document.getElementById("monthSelect").addEventListener("change", (e) => {
+      state.currentMonth = e.target.value;
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("btnPrevMonth").addEventListener("click", () => {
+      const keys = getSortedMonthKeys();
+      const idx = keys.indexOf(state.currentMonth);
+      if (idx > 0) {
+        state.currentMonth = keys[idx - 1];
+        saveState();
+        renderAll();
+      } else {
+        showToast("가장 첫 번째 달입니다.");
+      }
+    });
+
+    document.getElementById("btnNextMonth").addEventListener("click", () => {
+      const keys = getSortedMonthKeys();
+      const idx = keys.indexOf(state.currentMonth);
+      if (idx < keys.length - 1) {
+        state.currentMonth = keys[idx + 1];
+        saveState();
+        renderAll();
+      } else {
+        showToast("가장 마지막 달입니다. '새 연월'로 다음 달을 추가해 보세요.");
+      }
+    });
+
+    document.getElementById("btnNewMonth").addEventListener("click", () => {
+      document.getElementById("newMonthModal").classList.remove("hidden");
+    });
+    document.getElementById("btnCloseNewMonth").addEventListener("click", () => document.getElementById("newMonthModal").classList.add("hidden"));
+    document.getElementById("btnCancelNewMonth").addEventListener("click", () => document.getElementById("newMonthModal").classList.add("hidden"));
+
+    document.getElementById("newMonthForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const y = document.getElementById("newYearInput").value;
+      const m = String(document.getElementById("newMonthInput").value).padStart(2, "0");
+      const key = `${y}-${m}`;
+      const copyCur = document.getElementById("newMonthCopyCurrent").checked;
+      if (!state.months[key]) {
+        const clonedMasses = copyCur
+          ? JSON.parse(JSON.stringify(getCurrentMonthData().masses || [])).map((item, i) => ({
+              ...item,
+              id: `m-${y}${m}-${i}-${Date.now()}`
+            }))
+          : [];
+        state.months[key] = { label: `${y}년 ${Number(m)}월`, masses: clonedMasses };
+      }
+      state.currentMonth = key;
+      saveState();
+      document.getElementById("newMonthModal").classList.add("hidden");
+      renderAll();
+      showToast(`${y}년 ${Number(m)}월을 열었습니다.`);
+    });
+
+    function copyFromPreviousMonth() {
+      const keys = getSortedMonthKeys();
+      const idx = keys.indexOf(state.currentMonth);
+      if (idx <= 0) {
+        showToast("복사할 이전 달 데이터가 없습니다.");
+        return;
+      }
+      const prevKey = keys[idx - 1];
+      const prevMasses = state.months[prevKey].masses || [];
+      if (prevMasses.length === 0) {
+        showToast("이전 달에 등록된 성가가 없습니다.");
+        return;
+      }
+      const copied = JSON.parse(JSON.stringify(prevMasses)).map((m, i) => ({
+        ...m,
+        id: `m-${state.currentMonth}-copy-${i}-${Date.now()}`
+      }));
+      state.months[state.currentMonth].masses = [...(state.months[state.currentMonth].masses || []), ...copied];
+      saveState();
+      renderAll();
+      showToast(`${state.months[prevKey].label} 성가곡을 복사했습니다.`);
+    }
+
+    document.getElementById("btnCopyPrevMonth").addEventListener("click", copyFromPreviousMonth);
+    document.getElementById("btnEmptyCopyPrev").addEventListener("click", copyFromPreviousMonth);
+
+    // Tabs
+    document.getElementById("tabSchedule").addEventListener("click", () => {
+      state.activeTab = "schedule";
+      renderAll();
+    });
+    document.getElementById("tabNotice").addEventListener("click", () => {
+      state.activeTab = "notice";
+      renderAll();
+    });
+    document.getElementById("tabImage").addEventListener("click", () => {
+      state.activeTab = "image";
+      renderAll();
+    });
+    document.getElementById("btnQuickNoticeJump").addEventListener("click", () => {
+      state.activeTab = "notice";
+      renderAll();
+    });
+
+    // Filters & Search
+    document.getElementById("seasonFilters").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-season-filter]");
+      if (!btn) return;
+      state.seasonFilter = btn.getAttribute("data-season-filter");
+      renderScheduleView();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.searchQuery = e.target.value;
+      renderScheduleView();
+    });
+
+    // Mass List Delegation
+    document.getElementById("massList").addEventListener("click", (e) => {
+      const hymnBtn = e.target.closest("[data-open-hymn]");
+      if (hymnBtn) {
+        const [massId, partKey, idxStr] = hymnBtn.getAttribute("data-open-hymn").split("::");
+        openHymnModal(massId, partKey, Number(idxStr));
+        return;
+      }
+      const editBtn = e.target.closest("[data-edit-mass]");
+      if (editBtn) {
+        openMassModal(editBtn.getAttribute("data-edit-mass"));
+        return;
+      }
+      const delBtn = e.target.closest("[data-delete-mass]");
+      if (delBtn) {
+        const id = delBtn.getAttribute("data-delete-mass");
+        state.months[state.currentMonth].masses = (state.months[state.currentMonth].masses || []).filter((m) => m.id !== id);
+        saveState();
+        renderAll();
+        showToast("미사 성가표를 삭제했습니다.");
+      }
+    });
+
+    // Mass Modal Events
+    document.getElementById("btnOpenAddMass").addEventListener("click", () => openMassModal(null));
+    document.getElementById("btnEmptyAddMass").addEventListener("click", () => openMassModal(null));
+    document.getElementById("btnCloseMassModal").addEventListener("click", () => document.getElementById("massModal").classList.add("hidden"));
+    document.getElementById("btnCancelMassModal").addEventListener("click", () => document.getElementById("massModal").classList.add("hidden"));
+
+    document.getElementById("btnParseSlash").addEventListener("click", () => {
+      const raw = document.getElementById("mSlashInput").value.trim();
+      if (!raw) return;
+      const seg = raw.split("/").map((s) => s.trim());
+      if (seg[0] !== undefined) document.getElementById("mFieldEntrance").value = seg[0];
+      if (seg[1] !== undefined) document.getElementById("mFieldOffertory").value = seg[1];
+      if (seg[2] !== undefined) document.getElementById("mFieldCommunion").value = seg[2];
+      if (seg[3] !== undefined) document.getElementById("mFieldRecessional").value = seg[3];
+      updateMassModalPreview();
+      showToast("슬래시 표기를 입당·봉헌·성체·파견으로 분리했습니다.");
+    });
+
+    ["mFieldEntrance", "mFieldOffertory", "mFieldCommunion", "mFieldRecessional", "mFieldSpecial"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", updateMassModalPreview);
+    });
+
+    document.getElementById("massForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = document.getElementById("mFieldId").value;
+      const monthObj = getCurrentMonthData();
+      const existing = id ? (monthObj.masses || []).find((m) => m.id === id) : null;
+
+      const mergeList = (val, oldArr) => {
+        const nums = val
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+        return nums.map((num, idx) => {
+          const prev = (oldArr || []).find((h) => h.num === num) || (oldArr || [])[idx];
+          if (prev && prev.num === num) return prev;
+          return makeHymnItem(num);
+        });
+      };
+
+      const spRaw = document.getElementById("mFieldSpecial").value.trim();
+      let specialObj = null;
+      if (spRaw) {
+        if (existing && existing.special && existing.special.num === spRaw) {
+          specialObj = existing.special;
+        } else {
+          specialObj = makeHymnItem(spRaw);
+        }
+      }
+
+      const payload = {
+        id: id || `m-${Date.now()}`,
+        date: document.getElementById("mFieldDate").value.trim(),
+        title: document.getElementById("mFieldTitle").value.trim(),
+        season: document.getElementById("mFieldSeason").value,
+        note: document.getElementById("mFieldNote").value.trim(),
+        entrance: mergeList(document.getElementById("mFieldEntrance").value, existing && existing.entrance),
+        offertory: mergeList(document.getElementById("mFieldOffertory").value, existing && existing.offertory),
+        communion: mergeList(document.getElementById("mFieldCommunion").value, existing && existing.communion),
+        recessional: mergeList(document.getElementById("mFieldRecessional").value, existing && existing.recessional),
+        special: specialObj
+      };
+
+      if (id && existing) {
+        const idx = monthObj.masses.findIndex((m) => m.id === id);
+        monthObj.masses[idx] = payload;
+      } else {
+        monthObj.masses.push(payload);
+      }
+
+      saveState();
+      document.getElementById("massModal").classList.add("hidden");
+      renderAll();
+      showToast(id ? "미사 성가표를 수정했습니다." : "새 미사 성가표를 등록했습니다.");
+    });
+
+    // Hymn Detail Modal Events
+    document.getElementById("btnCloseHymnModal").addEventListener("click", () => document.getElementById("hymnModal").classList.add("hidden"));
+    document.getElementById("btnCancelHymnModal").addEventListener("click", () => document.getElementById("hymnModal").classList.add("hidden"));
+
+    document.getElementById("hNum").addEventListener("input", (e) => {
+      const val = e.target.value.trim();
+      if (HYMN_TITLES[val]) {
+        document.getElementById("hTitle").value = HYMN_TITLES[val];
+      }
+    });
+
+    document.getElementById("hFileInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        tempUploadedFile = { name: file.name, type: file.type || "application/octet-stream", dataUrl: reader.result };
+        updateUploadedFilePreview();
+        showToast("악보 파일이 첨부되었습니다.");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("btnRemoveUploadedFile").addEventListener("click", () => {
+      tempUploadedFile = null;
+      document.getElementById("hFileInput").value = "";
+      updateUploadedFilePreview();
+    });
+
+    document.getElementById("btnViewUploadedFile").addEventListener("click", () => {
+      if (!tempUploadedFile) return;
+      document.getElementById("viewerTitle").textContent = tempUploadedFile.name;
+      const dl = document.getElementById("viewerDownloadBtn");
+      dl.href = tempUploadedFile.dataUrl;
+      dl.download = tempUploadedFile.name;
+      const body = document.getElementById("viewerBody");
+      if (tempUploadedFile.type.startsWith("image/")) {
+        body.innerHTML = `<img src="${tempUploadedFile.dataUrl}" alt="${escapeHtml(tempUploadedFile.name)}" class="max-w-full max-h-[75vh] rounded-lg shadow" />`;
+      } else {
+        body.innerHTML = `<iframe src="${tempUploadedFile.dataUrl}" class="w-full h-[75vh] rounded-lg border border-stone-300 bg-white"></iframe>`;
+      }
+      document.getElementById("sheetViewerModal").classList.remove("hidden");
+    });
+
+    document.getElementById("btnCloseViewer").addEventListener("click", () => document.getElementById("sheetViewerModal").classList.add("hidden"));
+
+    document.getElementById("hymnForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const massId = document.getElementById("hMassId").value;
+      const partKey = document.getElementById("hPartKey").value;
+      const idx = Number(document.getElementById("hIndex").value);
+      const m = (getCurrentMonthData().masses || []).find((item) => item.id === massId);
+      if (!m) return;
+
+      const updated = {
+        num: document.getElementById("hNum").value.trim(),
+        title: document.getElementById("hTitle").value.trim(),
+        sheetUrl: document.getElementById("hSheetUrl").value.trim(),
+        youtubeUrl: document.getElementById("hYoutubeUrl").value.trim(),
+        fileData: tempUploadedFile,
+        parts: {
+          S: { note: document.getElementById("partNoteS").value.trim(), link: document.getElementById("partLinkS").value.trim() },
+          A: { note: document.getElementById("partNoteA").value.trim(), link: document.getElementById("partLinkA").value.trim() },
+          T: { note: document.getElementById("partNoteT").value.trim(), link: document.getElementById("partLinkT").value.trim() },
+          B: { note: document.getElementById("partNoteB").value.trim(), link: document.getElementById("partLinkB").value.trim() }
+        }
+      };
+
+      if (partKey === "special") m.special = updated;
+      else m[partKey][idx] = updated;
+
+      saveState();
+      document.getElementById("hymnModal").classList.add("hidden");
+      renderAll();
+      showToast("성가 자료 및 파트별 메모를 저장했습니다.");
+    });
+
+    // Notice View Events
+    document.getElementById("noticeParishName").value = state.parishName;
+    document.getElementById("noticeGreeting").value = state.greeting;
+
+    ["noticeParishName", "noticeGreeting", "optIncludeTitles", "optIncludeLinks", "optIncludeSATB", "optIncludeSeason"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", () => {
+        state.parishName = document.getElementById("noticeParishName").value;
+        state.greeting = document.getElementById("noticeGreeting").value;
+        saveState();
+        generateNoticeText();
+      });
+    });
+
+    document.getElementById("btnRegenerateNotice").addEventListener("click", () => {
+      generateNoticeText();
+      showToast("공지문을 새로 생성했습니다.");
+    });
+
+    document.getElementById("btnCopyNotice").addEventListener("click", () => {
+      copyText(document.getElementById("noticeOutput").value);
+    });
+
+    // Image View Events
+    document.getElementById("imgParishInput").value = `${state.parishName} 월간 성가표`;
+    document.getElementById("imgFooterInput").value = state.imgFooter;
+
+    ["imgParishInput", "imgFooterInput", "imgShowTitles"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", () => {
+        state.imgFooter = document.getElementById("imgFooterInput").value;
+        saveState();
+        drawScheduleCanvas();
+      });
+    });
+
+    document.querySelectorAll(".img-theme-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.imgTheme = btn.getAttribute("data-img-theme");
+        saveState();
+        drawScheduleCanvas();
+      });
+    });
+
+    document.getElementById("btnDownloadPng").addEventListener("click", () => {
+      const canvas = document.getElementById("scheduleCanvas");
+      const link = document.createElement("a");
+      link.download = `성가표_${state.currentMonth}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      showToast("카카오톡 안내용 PNG 이미지를 저장했습니다.");
+    });
+
+    document.getElementById("btnCopyPng").addEventListener("click", () => {
+      const canvas = document.getElementById("scheduleCanvas");
+      if (!navigator.clipboard || !window.ClipboardItem) {
+        showToast("이 브라우저에서는 이미지 직접 복사가 제한됩니다. PNG 다운로드를 이용해 주세요.");
+        return;
+      }
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        navigator.clipboard
+          .write([new ClipboardItem({ "image/png": blob })])
+          .then(
+            () => showToast("이미지를 클립보드에 복사했습니다! 카톡방에 붙여넣으세요."),
+            () => showToast("이미지 복사에 실패했습니다. PNG 다운로드를 이용해 주세요.")
+          );
+      }, "image/png");
+    });
+
+    // Init
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
