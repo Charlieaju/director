@@ -278,7 +278,7 @@
         <!-- Quick Slash Parser -->
         <div class="bg-purple-50 border border-purple-200/80 rounded-xl p-3.5">
           <label class="block text-xs font-bold text-purple-900 mb-1.5">
-            빠른 입력: 기존 슬래시 표기 붙여넣기 (입당/봉헌/성체/파견)
+            빠른 입력: 슬래시 표기 붙여넣기 (입당/화답송·복음환호송/봉헌/성체/파견 또는 4구분)
           </label>
           <div class="flex flex-col sm:flex-row gap-2">
             <input id="mSlashInput" type="text" placeholder="예: 89/237,210/157,498,170/소공동체가" class="flex-1 px-3 py-2 text-xs sm:text-sm bg-white border border-purple-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500/30" />
@@ -323,6 +323,10 @@
             <input id="mFieldEntrance" type="text" placeholder="예: 89" class="w-full px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500/30" />
           </div>
           <div>
+            <label class="block text-xs font-semibold text-indigo-800 mb-1">화답송 / 복음환호송 (쉼표 구분, 선택)</label>
+            <input id="mFieldPsalm" type="text" placeholder="예: 화답송, 복음환호송" class="w-full px-3 py-2 border border-indigo-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+          </div>
+          <div>
             <label class="block text-xs font-semibold text-stone-700 mb-1">봉헌성가 (쉼표 구분)</label>
             <input id="mFieldOffertory" type="text" placeholder="예: 237, 210" class="w-full px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500/30" />
           </div>
@@ -330,7 +334,7 @@
             <label class="block text-xs font-semibold text-stone-700 mb-1">성체성가 (쉼표 구분)</label>
             <input id="mFieldCommunion" type="text" placeholder="예: 157, 498, 170" class="w-full px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500/30" />
           </div>
-          <div>
+          <div class="sm:col-span-2">
             <label class="block text-xs font-semibold text-stone-700 mb-1">파견성가 (쉼표 구분)</label>
             <input id="mFieldRecessional" type="text" placeholder="예: 소공동체가 또는 96" class="w-full px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500/30" />
           </div>
@@ -373,7 +377,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block text-xs font-semibold text-stone-700 mb-1">성가 번호 (또는 약칭)</label>
-            <input id="hNum" type="text" required class="w-full px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500/30" />
+            <input id="hNum" type="text" placeholder="없으면 비워두기" class="w-full px-3 py-2 border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500/30" />
           </div>
           <div class="sm:col-span-2">
             <label class="block text-xs font-semibold text-stone-700 mb-1">곡명 (번호 입력 시 자동 매칭)</label>
@@ -592,7 +596,31 @@
       "258": "구세주의 어머니여",
       "484": "기쁘다 구주 오셨네",
       "498": "예수여 기리리다",
+      "31": "이 크신 모든 은혜",
+      "32": "언제나 주님과 함께",
+      "41": "형제에게 베푼 것",
+      "46": "사랑의 송가",
+      "48": "주 우리에게 사랑과 자유를",
+      "59": "주께선 나의 피난처",
+      "61": "주 예수와 바꿀 수는 없네",
+      "145": "임하소서 성령이여",
+      "162": "성체 성혈 그 신비",
+      "182": "신묘하온 이 영적",
+      "186": "구원을 위한 희생",
+      "220": "생활한 제물",
+      "221": "받아주소서",
+      "239": "거룩한 어머니",
+      "243": "마리아 모후여",
+      "249": "지극히 거룩한 동정녀",
+      "340": "봉헌",
+      "481": "요르단강에서",
+      "487": "동방의 세 박사",
+      "496": "주님은 우리 사랑하셨네",
+      "499": "만찬의 신비",
+      "501": "받으소서 우리 마음",
+      "502": "주의 빵을 서로 나누세",
       "508": "아베 베룸",
+      "510": "주님께 올리는 기도",
       "소공동체가": "소공동체가 (생활성가)"
     };
 
@@ -607,21 +635,74 @@
 
     const PART_CONFIG = [
       { key: "entrance", label: "입당", badge: "bg-purple-50 text-purple-800 border-purple-200" },
+      { key: "psalm", label: "화답송/복음환호송", badge: "bg-indigo-50 text-indigo-800 border-indigo-200" },
       { key: "offertory", label: "봉헌", badge: "bg-sky-50 text-sky-800 border-sky-200" },
       { key: "communion", label: "성체", badge: "bg-emerald-50 text-emerald-800 border-emerald-200" },
       { key: "recessional", label: "파견", badge: "bg-amber-50 text-amber-800 border-amber-200" }
     ];
+
+    function getGoodNewsSheetUrl(num) {
+      const clean = String(num || "").trim();
+      if (!/^\d+$/.test(clean)) return "";
+      return `https://app.catholic.or.kr/web/sungga/?flag=0&sunggaId=${clean}`;
+    }
+
+    function ensureHymnSheetUrl(item) {
+      if (!item || typeof item !== "object") return item;
+      const num = String(item.num || "").trim();
+      if (/^\d+$/.test(num) && !String(item.sheetUrl || "").trim()) {
+        return { ...item, sheetUrl: getGoodNewsSheetUrl(num) };
+      }
+      return item;
+    }
 
     function makeHymnItem(raw) {
       const num = String(raw || "").trim();
       return {
         num,
         title: HYMN_TITLES[num] || "",
-        sheetUrl: "",
+        sheetUrl: getGoodNewsSheetUrl(num),
         youtubeUrl: "",
         fileData: null,
         parts: { S: { note: "", link: "" }, A: { note: "", link: "" }, T: { note: "", link: "" }, B: { note: "", link: "" } }
       };
+    }
+
+    function makeSpecialItem(num, title) {
+      const cleanNum = String(num || "").trim();
+      const cleanTitle = String(title || "").trim() || HYMN_TITLES[cleanNum] || "";
+      return {
+        num: cleanNum,
+        title: cleanTitle,
+        sheetUrl: getGoodNewsSheetUrl(cleanNum),
+        youtubeUrl: "",
+        fileData: null,
+        parts: { S: { note: "", link: "" }, A: { note: "", link: "" }, T: { note: "", link: "" }, B: { note: "", link: "" } }
+      };
+    }
+
+    function formatSpecialLabel(sp, includeTitle = true) {
+      if (!sp) return "";
+      const num = String(sp.num || "").trim();
+      const title = String(sp.title || "").trim();
+      if (!num && title) return title;
+      if (num && !title) return /^\d+$/.test(num) ? `${num}번` : num;
+      if (num === title) return title;
+      if (!includeTitle) return /^\d+$/.test(num) ? `${num}번` : num;
+      return `${/^\d+$/.test(num) ? num + "번" : num} · ${title}`;
+    }
+
+    function normalizeSpecialItem(sp) {
+      if (!sp || typeof sp !== "object") return sp;
+      const num = String(sp.num || "").trim();
+      const title = String(sp.title || "").trim();
+      if (num && !/^\d+$/.test(num) && !HYMN_TITLES[num]) {
+        return { ...sp, num: "", title: title || num };
+      }
+      if (num && !title && HYMN_TITLES[num]) {
+        return { ...sp, title: HYMN_TITLES[num] };
+      }
+      return sp;
     }
 
     const INITIAL_MONTHS = {
@@ -715,7 +796,7 @@
             offertory: [makeHymnItem("217"), makeHymnItem("236")],
             communion: [makeHymnItem("163"), makeHymnItem("151"), makeHymnItem("178")],
             recessional: [makeHymnItem("96")],
-            special: makeHymnItem("기뻐하라 주님 오심을 (Don Besig)")
+            special: makeSpecialItem("", "기뻐하라 주님 오심을 (Don Besig)")
           },
           {
             id: "m-261220",
@@ -731,15 +812,29 @@
           },
           {
             id: "m-261224",
-            date: "12/24,25",
-            title: "주님 성탄 대축일",
+            date: "12/24",
+            title: "주님 성탄 대축일 전야 미사",
             season: "christmas",
-            note: "24일 밤미사 입당전 분향까지: 99 (고요한 밤 거룩한 밤)",
+            note: "입당전 분향까지: 99 (고요한 밤 거룩한 밤)",
             entrance: [makeHymnItem("102")],
+            psalm: [],
             offertory: [makeHymnItem("111"), makeHymnItem("105")],
             communion: [makeHymnItem("103"), makeHymnItem("106"), makeHymnItem("107"), makeHymnItem("109")],
             recessional: [makeHymnItem("484")],
-            special: makeHymnItem("Joy to the World-Allelujah (G.F.Handel Arr.by Ralph Carmichael)")
+            special: makeSpecialItem("", "Joy to the World-Allelujah (G.F.Handel Arr.by Ralph Carmichael)")
+          },
+          {
+            id: "m-261225",
+            date: "12/25",
+            title: "주님 성탄 대축일 낮 미사",
+            season: "christmas",
+            note: "",
+            entrance: [makeHymnItem("102")],
+            psalm: [],
+            offertory: [makeHymnItem("111"), makeHymnItem("105")],
+            communion: [makeHymnItem("103"), makeHymnItem("106"), makeHymnItem("107"), makeHymnItem("109")],
+            recessional: [makeHymnItem("484")],
+            special: makeSpecialItem("", "Joy to the World-Allelujah (G.F.Handel Arr.by Ralph Carmichael)")
           },
           {
             id: "m-261227",
@@ -751,7 +846,84 @@
             offertory: [makeHymnItem("212"), makeHymnItem("258")],
             communion: [makeHymnItem("176"), makeHymnItem("165"), makeHymnItem("181")],
             recessional: [makeHymnItem("113")],
-            special: makeHymnItem("사랑의 종소리 (김 석균)")
+            special: makeSpecialItem("", "사랑의 종소리 (김 석균)")
+          }
+        ]
+      },
+      "2027-01": {
+        label: "2027년 1월",
+        masses: [
+          {
+            id: "m-270101",
+            date: "1/1",
+            title: "천주의 성모 마리아 대축일 (세계 평화의 날)",
+            season: "christmas",
+            note: "",
+            entrance: [makeHymnItem("239")],
+            offertory: [makeHymnItem("249"), makeHymnItem("217")],
+            communion: [makeHymnItem("165"), makeHymnItem("496")],
+            recessional: [makeHymnItem("44")],
+            special: makeSpecialItem("", "성 프란시스의 기도 (Allen Pote)")
+          },
+          {
+            id: "m-270103",
+            date: "1/3",
+            title: "주님 공현 대축일",
+            season: "christmas",
+            note: "",
+            entrance: [makeHymnItem("487")],
+            offertory: [makeHymnItem("340"), makeHymnItem("236"), makeHymnItem("210")],
+            communion: [makeHymnItem("151"), makeHymnItem("180")],
+            recessional: [makeHymnItem("소공동체가")],
+            special: makeHymnItem("100")
+          },
+          {
+            id: "m-270110",
+            date: "1/10",
+            title: "주님 세례 축일",
+            season: "christmas",
+            note: "",
+            entrance: [makeHymnItem("1")],
+            offertory: [makeHymnItem("211"), makeHymnItem("243")],
+            communion: [makeHymnItem("501"), makeHymnItem("502")],
+            recessional: [makeHymnItem("481")],
+            special: makeHymnItem("145")
+          },
+          {
+            id: "m-270117",
+            date: "1/17",
+            title: "연중 제2주일",
+            season: "ordinary",
+            note: "",
+            entrance: [makeHymnItem("61")],
+            offertory: [makeHymnItem("221"), makeHymnItem("220")],
+            communion: [makeHymnItem("166"), makeHymnItem("162")],
+            recessional: [makeHymnItem("59")],
+            special: makeSpecialItem("", "한마음 되게 하소서 (김 기영)")
+          },
+          {
+            id: "m-270124",
+            date: "1/24",
+            title: "연중 제3주일 (하느님의 말씀 주일)",
+            season: "ordinary",
+            note: "",
+            entrance: [makeHymnItem("4")],
+            offertory: [makeHymnItem("510"), makeHymnItem("237")],
+            communion: [makeHymnItem("181"), makeHymnItem("499")],
+            recessional: [makeHymnItem("32")],
+            special: makeSpecialItem("", "생명의 말씀 (Joseph M. Martin)")
+          },
+          {
+            id: "m-270131",
+            date: "1/31",
+            title: "연중 제4주일 (해외 원조 주일)",
+            season: "ordinary",
+            note: "",
+            entrance: [makeHymnItem("31")],
+            offertory: [makeHymnItem("41"), makeHymnItem("212")],
+            communion: [makeHymnItem("182"), makeHymnItem("186")],
+            recessional: [makeHymnItem("48")],
+            special: makeHymnItem("46")
           }
         ]
       }
@@ -760,7 +932,7 @@
     const STORAGE_KEY = "catholic_choir_conductor_v1";
 
     let state = {
-      currentMonth: "2026-12",
+      currentMonth: "2027-01",
       activeTab: "schedule", // schedule | notice | image
       seasonFilter: "all",
       searchQuery: "",
@@ -779,7 +951,45 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return;
         const parsed = JSON.parse(raw);
-        if (parsed.months && typeof parsed.months === "object") state.months = parsed.months;
+        if (parsed.months && typeof parsed.months === "object") {
+          const merged = { ...INITIAL_MONTHS, ...parsed.months };
+          Object.keys(merged).forEach((mk) => {
+            if (merged[mk] && Array.isArray(merged[mk].masses)) {
+              merged[mk].masses = merged[mk].masses.map((m) => ({
+                ...m,
+                entrance: (m.entrance || []).map(ensureHymnSheetUrl),
+                psalm: (Array.isArray(m.psalm) ? m.psalm : []).map(ensureHymnSheetUrl),
+                offertory: (m.offertory || []).map(ensureHymnSheetUrl),
+                communion: (m.communion || []).map(ensureHymnSheetUrl),
+                recessional: (m.recessional || []).map(ensureHymnSheetUrl),
+                special: ensureHymnSheetUrl(normalizeSpecialItem(m.special))
+              }));
+              if (mk === "2026-12") {
+                const expanded = [];
+                merged[mk].masses.forEach((m) => {
+                  if (m.id === "m-261224" && m.date === "12/24,25") {
+                    const baseCopy = () => JSON.parse(JSON.stringify(m));
+                    const eve = baseCopy();
+                    eve.id = "m-261224";
+                    eve.date = "12/24";
+                    eve.title = "주님 성탄 대축일 전야 미사";
+                    eve.note = (m.note || "").replace(/^24일\s*밤미사\s*/, "") || "입당전 분향까지: 99 (고요한 밤 거룩한 밤)";
+                    const day = baseCopy();
+                    day.id = "m-261225";
+                    day.date = "12/25";
+                    day.title = "주님 성탄 대축일 낮 미사";
+                    day.note = "";
+                    expanded.push(eve, day);
+                  } else {
+                    expanded.push(m);
+                  }
+                });
+                merged[mk].masses = expanded;
+              }
+            }
+          });
+          state.months = merged;
+        }
         if (parsed.currentMonth && state.months[parsed.currentMonth]) state.currentMonth = parsed.currentMonth;
         if (parsed.parishName) state.parishName = parsed.parishName;
         if (parsed.greeting) state.greeting = parsed.greeting;
@@ -962,14 +1172,15 @@
                 return `
                   <button type="button" data-open-hymn="${escapeHtml(mass.id)}::${part.key}::${idx}" class="w-full text-left p-2.5 rounded-xl bg-white border border-stone-200 hover:border-purple-400 hover:shadow-xs transition-all group">
                     <div class="flex items-center justify-between gap-2">
-                      <span class="font-bold text-xs sm:text-sm text-stone-900 group-hover:text-purple-800">${escapeHtml(h.num)}${/^\d+$/.test(h.num) ? "번" : ""}</span>
+                      <span class="font-bold text-xs sm:text-sm text-stone-900 group-hover:text-purple-800 truncate">${escapeHtml(h.num ? (/^\d+$/.test(h.num) ? h.num + "번" : h.num) : (h.title || "악보"))}</span>
                       <div class="flex items-center gap-1 shrink-0">
-                        ${hasPdf ? `<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-bold">악보</span>` : ""}
+                        ${h.sheetUrl ? `<a href="${escapeHtml(h.sheetUrl)}" target="_blank" rel="noopener noreferrer" data-stop-card="1" class="px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 text-[10px] font-bold" title="가톨릭성가 혼성 악보 열기">혼성악보 ↗</a>` : ""}
+                        ${hasPdf ? `<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-bold">파일</span>` : ""}
                         ${hasYt ? `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">음원</span>` : ""}
-                        ${resCount > 0 ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">자료 ${resCount}</span>` : `<span class="text-[10px] text-stone-400 group-hover:text-purple-600">+ 자료</span>`}
+                        ${!h.sheetUrl && resCount === 0 ? `<span class="text-[10px] text-stone-400 group-hover:text-purple-600">+ 자료</span>` : ""}
                       </div>
                     </div>
-                    ${titleText ? `<div class="text-xs text-stone-600 truncate mt-0.5">${escapeHtml(titleText)}</div>` : ""}
+                    ${h.num && titleText ? `<div class="text-xs text-stone-600 truncate mt-0.5">${escapeHtml(titleText)}</div>` : ""}
                   </button>
                 `;
               })
@@ -981,14 +1192,27 @@
                   <span class="px-2 py-0.5 rounded-md text-xs font-bold border ${part.badge}">${part.label}</span>
                   <span class="text-[11px] text-stone-400">${items.length}곡</span>
                 </div>
-                <div class="space-y-1.5">${chips || `<span class="text-xs text-stone-400">-</span>`}</div>
+                <div class="space-y-1.5">${
+                  chips ||
+                  (part.key === "psalm"
+                    ? `<button type="button" data-add-psalm="${escapeHtml(mass.id)}" class="w-full py-2.5 px-2 rounded-xl border border-dashed border-indigo-300 bg-white/80 hover:bg-indigo-50 text-indigo-700 text-xs font-semibold transition-colors flex flex-col items-center justify-center gap-1">
+                        <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+                        <span>악보 넣기</span>
+                      </button>`
+                    : `<span class="text-xs text-stone-400">-</span>`)
+                }</div>
+                ${
+                  part.key === "psalm" && items.length > 0
+                    ? `<button type="button" data-add-psalm="${escapeHtml(mass.id)}" class="w-full py-1 px-2 rounded-lg border border-dashed border-indigo-200 hover:bg-indigo-50 text-indigo-700 text-[11px] font-semibold transition-colors">+ 항목 추가</button>`
+                    : ""
+                }
               </div>
             `;
           }).join("");
 
           const sp = mass.special;
           const spCount = sp ? countResources(sp) : 0;
-          const spLabel = sp ? (sp.title && sp.title !== sp.num ? `${sp.num}번 · ${sp.title}` : /^\d+$/.test(sp.num) ? `${sp.num}번` : sp.num) : "";
+          const spLabel = formatSpecialLabel(sp, true);
 
           return `
             <article class="bg-white rounded-2xl shadow-sm border border-stone-200/80 border-l-4 ${meta.border} p-4 sm:p-5">
@@ -1018,7 +1242,7 @@
                   : ""
               }
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">${partsHtml}</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">${partsHtml}</div>
 
               ${
                 sp
@@ -1028,9 +1252,12 @@
                           <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-amber-200/80 text-amber-950 shrink-0">☆ 특송</span>
                           <span class="text-xs sm:text-sm font-semibold text-stone-900 truncate">${escapeHtml(spLabel)}</span>
                         </div>
-                        <span class="text-[11px] font-semibold ${spCount > 0 ? "text-emerald-700" : "text-amber-700"} shrink-0">
-                          ${spCount > 0 ? `자료 ${spCount}개` : "+ 악보/음원/파트자료"}
-                        </span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                          ${sp.sheetUrl ? `<a href="${escapeHtml(sp.sheetUrl)}" target="_blank" rel="noopener noreferrer" data-stop-card="1" class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 text-[11px] font-bold">혼성악보 ↗</a>` : ""}
+                          <span class="text-[11px] font-semibold ${spCount > 0 ? "text-emerald-700" : "text-amber-700"}">
+                            ${spCount > 0 ? `자료 ${spCount}개` : "+ 음원/파트자료"}
+                          </span>
+                        </div>
                       </button>
                     </div>`
                   : ""
@@ -1066,27 +1293,31 @@
             .join(", ");
 
         lines.push(`  • 입당: ${fmtArr(m.entrance)}`);
+        if (m.psalm && m.psalm.length > 0) {
+          lines.push(`  • 화답송/복음환호송: ${fmtArr(m.psalm)}`);
+        }
         lines.push(`  • 봉헌: ${fmtArr(m.offertory)}`);
         lines.push(`  • 성체: ${fmtArr(m.communion)}`);
         lines.push(`  • 파견: ${fmtArr(m.recessional)}`);
         if (m.special) {
-          const spStr = incTitles && m.special.title && m.special.title !== m.special.num ? `${m.special.num} (${m.special.title})` : m.special.num;
+          const spStr = formatSpecialLabel(m.special, incTitles);
           lines.push(`  ☆ 특송: ${spStr}`);
         }
 
         if (incLinks || incSATB) {
-          const allHymns = [...(m.entrance || []), ...(m.offertory || []), ...(m.communion || []), ...(m.recessional || [])];
+          const allHymns = [...(m.entrance || []), ...(m.psalm || []), ...(m.offertory || []), ...(m.communion || []), ...(m.recessional || [])];
           if (m.special) allHymns.push(m.special);
           allHymns.forEach((h) => {
+            const label = h.num ? (/^\d+$/.test(h.num) ? h.num + "번" : h.num) : (h.title || "특송");
             if (incLinks && (h.youtubeUrl || h.sheetUrl)) {
-              if (h.youtubeUrl) lines.push(`    ▶ ${h.num} 연습음원: ${h.youtubeUrl}`);
-              if (h.sheetUrl) lines.push(`    📄 ${h.num} 악보: ${h.sheetUrl}`);
+              if (h.youtubeUrl) lines.push(`    ▶ ${label} 연습음원: ${h.youtubeUrl}`);
+              if (h.sheetUrl) lines.push(`    📄 ${label} 악보: ${h.sheetUrl}`);
             }
             if (incSATB && h.parts) {
               ["S", "A", "T", "B"].forEach((p) => {
                 const info = h.parts[p];
                 if (info && (info.note || info.link)) {
-                  lines.push(`    [${p}파트] ${h.num}: ${[info.note, info.link].filter(Boolean).join(" / ")}`);
+                  lines.push(`    [${p}파트] ${label}: ${[info.note, info.link].filter(Boolean).join(" / ")}`);
                 }
               });
             }
@@ -1121,8 +1352,8 @@
       const headerH = 148;
       const footerH = 74;
       const gap = 18;
-      const extraNoteH = masses.reduce((acc, m) => acc + (m.note ? 34 : 0), 0);
-      const H = headerH + 28 + Math.max(1, masses.length) * (cardH + gap) + extraNoteH + footerH;
+      const extraH = masses.reduce((acc, m) => acc + (m.note ? 34 : 0) + (m.psalm && m.psalm.length > 0 ? 24 : 0), 0);
+      const H = headerH + 28 + Math.max(1, masses.length) * (cardH + gap) + extraH + footerH;
 
       const scale = 2;
       canvas.width = W * scale;
@@ -1151,7 +1382,7 @@
 
       ctx.fillStyle = theme.sub;
       ctx.font = "500 15px 'Noto Sans KR', sans-serif";
-      ctx.fillText("입당 · 봉헌 · 성체 · 파견 · ☆ 특송", 42, 126);
+      ctx.fillText("입당 · 화답송/복음환호송 · 봉헌 · 성체 · 파견 · ☆ 특송", 42, 126);
 
       // Cards
       let y = headerH + 28;
@@ -1161,7 +1392,8 @@
         ctx.fillText("등록된 성가표가 없습니다.", 42, y + 60);
       } else {
         masses.forEach((m) => {
-          const ch = cardH + (m.note ? 34 : 0);
+          const hasPsalm = m.psalm && m.psalm.length > 0;
+          const ch = cardH + (m.note ? 34 : 0) + (hasPsalm ? 24 : 0);
           // Card Box
           ctx.fillStyle = "#FFFFFF";
           roundRect(ctx, 32, y, W - 64, ch, 16, true, false);
@@ -1210,6 +1442,7 @@
 
           const rows = [
             { tag: "입당", color: "#6D28D9", text: fmtLine(m.entrance) },
+            ...(hasPsalm ? [{ tag: "화답·복음", color: "#3730A3", text: fmtLine(m.psalm) }] : []),
             { tag: "봉헌", color: "#0369A1", text: fmtLine(m.offertory) },
             { tag: "성체", color: "#047857", text: fmtLine(m.communion) },
             { tag: "파견", color: "#B45309", text: fmtLine(m.recessional) }
@@ -1223,13 +1456,13 @@
 
             ctx.fillStyle = "#292524";
             ctx.font = "500 15px 'Noto Sans KR', sans-serif";
-            ctx.fillText(truncateCanvasText(ctx, r.text || "-", W - 170), 104, ry);
+            ctx.fillText(truncateCanvasText(ctx, r.text || "-", W - 190), hasPsalm ? 128 : 104, ry);
           });
 
           // Special Anthem
           if (m.special) {
-            const sy = rowY + 100;
-            const spText = showTitles && m.special.title && m.special.title !== m.special.num ? `${m.special.num} · ${m.special.title}` : m.special.num;
+            const sy = rowY + rows.length * 24 + 4;
+            const spText = formatSpecialLabel(m.special, showTitles);
             ctx.fillStyle = "#FFFBEB";
             roundRect(ctx, 52, sy - 16, W - 104, 28, 8, true, false);
             ctx.fillStyle = "#B45309";
@@ -1309,6 +1542,7 @@
         <div class="font-bold text-stone-700 mb-1">가톨릭 성가 곡명 자동 매칭 미리보기</div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-1">
           <div><span class="font-semibold text-purple-700">입당:</span> ${escapeHtml(parse("mFieldEntrance"))}</div>
+          <div><span class="font-semibold text-indigo-700">화답·복음:</span> ${escapeHtml(parse("mFieldPsalm"))}</div>
           <div><span class="font-semibold text-sky-700">봉헌:</span> ${escapeHtml(parse("mFieldOffertory"))}</div>
           <div><span class="font-semibold text-emerald-700">성체:</span> ${escapeHtml(parse("mFieldCommunion"))}</div>
           <div><span class="font-semibold text-amber-700">파견:</span> ${escapeHtml(parse("mFieldRecessional"))}</div>
@@ -1327,6 +1561,7 @@
         document.getElementById("mFieldSeason").value = "advent";
         document.getElementById("mFieldNote").value = "";
         document.getElementById("mFieldEntrance").value = "";
+        document.getElementById("mFieldPsalm").value = "";
         document.getElementById("mFieldOffertory").value = "";
         document.getElementById("mFieldCommunion").value = "";
         document.getElementById("mFieldRecessional").value = "";
@@ -1340,11 +1575,12 @@
         document.getElementById("mFieldTitle").value = m.title;
         document.getElementById("mFieldSeason").value = m.season;
         document.getElementById("mFieldNote").value = m.note || "";
-        document.getElementById("mFieldEntrance").value = (m.entrance || []).map((h) => h.num).join(", ");
-        document.getElementById("mFieldOffertory").value = (m.offertory || []).map((h) => h.num).join(", ");
+        document.getElementById("mFieldEntrance").value = (m.entrance || []).map((h) => h.num || h.title).join(", ");
+        document.getElementById("mFieldPsalm").value = (m.psalm || []).map((h) => h.num || h.title).join(", ");
+        document.getElementById("mFieldOffertory").value = (m.offertory || []).map((h) => h.num || h.title).join(", ");
         document.getElementById("mFieldCommunion").value = (m.communion || []).map((h) => h.num).join(", ");
         document.getElementById("mFieldRecessional").value = (m.recessional || []).map((h) => h.num).join(", ");
-        document.getElementById("mFieldSpecial").value = m.special ? m.special.num : "";
+        document.getElementById("mFieldSpecial").value = m.special ? (m.special.num || m.special.title || "") : "";
       }
       updateMassModalPreview();
       document.getElementById("massModal").classList.remove("hidden");
@@ -1382,7 +1618,7 @@
       document.getElementById("hPartKey").value = partKey;
       document.getElementById("hIndex").value = idx;
 
-      const partNames = { entrance: "입당성가", offertory: "봉헌성가", communion: "성체성가", recessional: "파견성가", special: "☆ 특송" };
+      const partNames = { entrance: "입당성가", psalm: "화답송 / 복음환호송", offertory: "봉헌성가", communion: "성체성가", recessional: "파견성가", special: "☆ 특송" };
       document.getElementById("hModalPartBadge").textContent = `${m.date} ${m.title} · ${partNames[partKey] || ""}`;
 
       document.getElementById("hNum").value = hymn.num || "";
@@ -1540,6 +1776,28 @@
 
     // Mass List Delegation
     document.getElementById("massList").addEventListener("click", (e) => {
+      if (e.target.closest("[data-stop-card]")) return;
+      const addPsalmBtn = e.target.closest("[data-add-psalm]");
+      if (addPsalmBtn) {
+        const massId = addPsalmBtn.getAttribute("data-add-psalm");
+        const m = (getCurrentMonthData().masses || []).find((item) => item.id === massId);
+        if (!m) return;
+        if (!Array.isArray(m.psalm)) m.psalm = [];
+        const newIdx = m.psalm.length;
+        m.psalm.push({
+          num: "",
+          title: newIdx === 0 ? "화답송" : newIdx === 1 ? "복음환호송" : "화답송/복음환호송",
+          sheetUrl: "",
+          youtubeUrl: "",
+          fileData: null,
+          parts: { S: { note: "", link: "" }, A: { note: "", link: "" }, T: { note: "", link: "" }, B: { note: "", link: "" } }
+        });
+        saveState();
+        renderScheduleView();
+        if (window.lucide) lucide.createIcons();
+        openHymnModal(massId, "psalm", newIdx);
+        return;
+      }
       const hymnBtn = e.target.closest("[data-open-hymn]");
       if (hymnBtn) {
         const [massId, partKey, idxStr] = hymnBtn.getAttribute("data-open-hymn").split("::");
@@ -1571,15 +1829,24 @@
       const raw = document.getElementById("mSlashInput").value.trim();
       if (!raw) return;
       const seg = raw.split("/").map((s) => s.trim());
-      if (seg[0] !== undefined) document.getElementById("mFieldEntrance").value = seg[0];
-      if (seg[1] !== undefined) document.getElementById("mFieldOffertory").value = seg[1];
-      if (seg[2] !== undefined) document.getElementById("mFieldCommunion").value = seg[2];
-      if (seg[3] !== undefined) document.getElementById("mFieldRecessional").value = seg[3];
+      if (seg.length >= 5) {
+        document.getElementById("mFieldEntrance").value = seg[0];
+        document.getElementById("mFieldPsalm").value = seg[1];
+        document.getElementById("mFieldOffertory").value = seg[2];
+        document.getElementById("mFieldCommunion").value = seg[3];
+        document.getElementById("mFieldRecessional").value = seg[4];
+        showToast("슬래시 표기를 입당·화답·봉헌·성체·파견 5구분으로 분리했습니다.");
+      } else {
+        if (seg[0] !== undefined) document.getElementById("mFieldEntrance").value = seg[0];
+        if (seg[1] !== undefined) document.getElementById("mFieldOffertory").value = seg[1];
+        if (seg[2] !== undefined) document.getElementById("mFieldCommunion").value = seg[2];
+        if (seg[3] !== undefined) document.getElementById("mFieldRecessional").value = seg[3];
+        showToast("슬래시 표기를 입당·봉헌·성체·파견으로 분리했습니다.");
+      }
       updateMassModalPreview();
-      showToast("슬래시 표기를 입당·봉헌·성체·파견으로 분리했습니다.");
     });
 
-    ["mFieldEntrance", "mFieldOffertory", "mFieldCommunion", "mFieldRecessional", "mFieldSpecial"].forEach((id) => {
+    ["mFieldEntrance", "mFieldPsalm", "mFieldOffertory", "mFieldCommunion", "mFieldRecessional", "mFieldSpecial"].forEach((id) => {
       document.getElementById(id).addEventListener("input", updateMassModalPreview);
     });
 
@@ -1604,10 +1871,12 @@
       const spRaw = document.getElementById("mFieldSpecial").value.trim();
       let specialObj = null;
       if (spRaw) {
-        if (existing && existing.special && existing.special.num === spRaw) {
-          specialObj = existing.special;
-        } else {
+        if (existing && existing.special && (existing.special.num === spRaw || existing.special.title === spRaw)) {
+          specialObj = normalizeSpecialItem(existing.special);
+        } else if (/^\d+$/.test(spRaw) || HYMN_TITLES[spRaw]) {
           specialObj = makeHymnItem(spRaw);
+        } else {
+          specialObj = makeSpecialItem("", spRaw);
         }
       }
 
@@ -1618,6 +1887,7 @@
         season: document.getElementById("mFieldSeason").value,
         note: document.getElementById("mFieldNote").value.trim(),
         entrance: mergeList(document.getElementById("mFieldEntrance").value, existing && existing.entrance),
+        psalm: mergeList(document.getElementById("mFieldPsalm").value, existing && existing.psalm),
         offertory: mergeList(document.getElementById("mFieldOffertory").value, existing && existing.offertory),
         communion: mergeList(document.getElementById("mFieldCommunion").value, existing && existing.communion),
         recessional: mergeList(document.getElementById("mFieldRecessional").value, existing && existing.recessional),
@@ -1641,12 +1911,46 @@
     document.getElementById("btnCloseHymnModal").addEventListener("click", () => document.getElementById("hymnModal").classList.add("hidden"));
     document.getElementById("btnCancelHymnModal").addEventListener("click", () => document.getElementById("hymnModal").classList.add("hidden"));
 
+    function syncModalLinkButtons() {
+      const sheetVal = document.getElementById("hSheetUrl").value.trim();
+      const openSheet = document.getElementById("hOpenSheetLink");
+      if (sheetVal) {
+        openSheet.href = sheetVal;
+        openSheet.classList.remove("hidden");
+        openSheet.classList.add("inline-flex");
+      } else {
+        openSheet.classList.add("hidden");
+        openSheet.classList.remove("inline-flex");
+      }
+      const ytVal = document.getElementById("hYoutubeUrl").value.trim();
+      const openYt = document.getElementById("hOpenYoutubeLink");
+      if (ytVal) {
+        openYt.href = ytVal;
+        openYt.classList.remove("hidden");
+        openYt.classList.add("inline-flex");
+      } else {
+        openYt.classList.add("hidden");
+        openYt.classList.remove("inline-flex");
+      }
+    }
+
     document.getElementById("hNum").addEventListener("input", (e) => {
       const val = e.target.value.trim();
       if (HYMN_TITLES[val]) {
         document.getElementById("hTitle").value = HYMN_TITLES[val];
       }
+      const sheetEl = document.getElementById("hSheetUrl");
+      const currentSheet = sheetEl.value.trim();
+      if (/^\d+$/.test(val)) {
+        if (!currentSheet || currentSheet.startsWith("https://app.catholic.or.kr/web/sungga/?flag=0&sunggaId=")) {
+          sheetEl.value = getGoodNewsSheetUrl(val);
+        }
+      }
+      syncModalLinkButtons();
     });
+
+    document.getElementById("hSheetUrl").addEventListener("input", syncModalLinkButtons);
+    document.getElementById("hYoutubeUrl").addEventListener("input", syncModalLinkButtons);
 
     document.getElementById("hFileInput").addEventListener("change", (e) => {
       const file = e.target.files[0];
